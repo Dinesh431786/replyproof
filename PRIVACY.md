@@ -57,6 +57,15 @@ Everything is kept in Atlassian Forge storage, inside your site's installation:
   account was closed, its coaching cards, account id and reviews are erased; the anonymous outcome stays in team totals.
 - Uninstalling the app removes its storage under Atlassian's policies.
 
+## Logs
+
+ReplyProof writes short technical logs to Atlassian's Forge platform. The developer can read them to fix problems. They
+contain ticket keys, space keys, article ids, outcomes, counts and error messages. ReplyProof does not write the text of
+tickets, replies, drafts or your articles to them, and no account ids.
+
+A site admin can switch off the developer's access to these logs, or view and download them, in
+[Atlassian Administration](https://support.atlassian.com/security-and-access-policies/docs/manage-your-users-third-party-apps).
+
 ## Sample data
 
 "Create sample service desk" adds tickets, bugs and pages with made-up people. ReplyProof records the id of each item it
