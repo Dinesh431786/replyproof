@@ -16,8 +16,8 @@ jobs:
       run:
         working-directory: replyproof
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -35,7 +35,7 @@ jobs:
       FSRT_URL: https://github.com/atlassian-labs/FSRT/releases/download/v0.1.1/fsrt-linux-x86_64.tar.gz
       FSRT_SHA256: ee850fb534c7bb136acd7459ad4cb01191fe4a7f4d271692c8c164929be5c113
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install FSRT (official release, checksum pinned)
         run: |
           mkdir -p "$RUNNER_TEMP/fsrt"
@@ -44,4 +44,8 @@ jobs:
           tar -xzf "$RUNNER_TEMP/fsrt.tar.gz" -C "$RUNNER_TEMP/fsrt"
           find "$RUNNER_TEMP/fsrt" -type f -name fsrt -exec install -m 755 {} "$RUNNER_TEMP/fsrt-bin" \;
       - name: Scan the app
-        run: '"$RUNNER_TEMP/fsrt-bin" ./replyproof'
+        run: |
+          "$RUNNER_TEMP/fsrt-bin" ./replyproof > "$RUNNER_TEMP/default.json"
+          "$RUNNER_TEMP/fsrt-bin" --scanners secret-logging ./replyproof > "$RUNNER_TEMP/secret-logging.json"
+      - name: Fail on any finding (FSRT itself always exits with 0)
+        run: python .github/scripts/fsrt_report.py "$RUNNER_TEMP/default.json" "$RUNNER_TEMP/secret-logging.json"
