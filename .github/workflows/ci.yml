@@ -45,7 +45,13 @@ jobs:
           find "$RUNNER_TEMP/fsrt" -type f -name fsrt -exec install -m 755 {} "$RUNNER_TEMP/fsrt-bin" \;
       - name: Scan the app
         run: |
-          "$RUNNER_TEMP/fsrt-bin" ./replyproof > "$RUNNER_TEMP/default.json"
-          "$RUNNER_TEMP/fsrt-bin" --scanners secret-logging ./replyproof > "$RUNNER_TEMP/secret-logging.json"
+          "$RUNNER_TEMP/fsrt-bin" --appkey replyproof ./replyproof > "$RUNNER_TEMP/default.json"
+          "$RUNNER_TEMP/fsrt-bin" --appkey replyproof --scanners secret-logging ./replyproof > "$RUNNER_TEMP/secret-logging.json"
       - name: Fail on any finding (FSRT itself always exits with 0)
         run: python .github/scripts/fsrt_report.py "$RUNNER_TEMP/default.json" "$RUNNER_TEMP/secret-logging.json"
+      - name: Self-test (the scanner must find holes planted in a copy)
+        run: |
+          cp -r replyproof "$RUNNER_TEMP/planted"
+          python .github/scripts/plant_hole.py "$RUNNER_TEMP/planted"
+          "$RUNNER_TEMP/fsrt-bin" --appkey planted "$RUNNER_TEMP/planted" > "$RUNNER_TEMP/planted.json"
+          python .github/scripts/fsrt_report.py --expect 2 "$RUNNER_TEMP/planted.json"
