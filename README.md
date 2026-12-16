@@ -99,6 +99,8 @@ own usage.
 - Checking a draft stores no text and no name, only a daily count per project.
 - Every screen, Rovo action and MCP tool checks the caller's own Jira permission for that ticket.
 - The sample desk removes exactly the items it created, tracked by id.
+- Every push is scanned with [FSRT](https://github.com/atlassian-labs/FSRT), Atlassian's security scanner for Forge apps: no
+  findings. The same run plants two security holes in a copy of the app and fails unless the scanner finds both.
 - External AI can be switched off. Account ids are reported to Atlassian weekly, and closed accounts are erased.
 
 Details: [PRIVACY.md](PRIVACY.md).
