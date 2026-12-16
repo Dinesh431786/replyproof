@@ -1,0 +1,259 @@
+modules:
+  jira:issuePanel:
+    - key: replyproof-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: native
+      title: ReplyProof QA
+      icon: resource:static;replyproof.svg
+      displayConditions:
+        projectType:
+          - service_desk
+          - customer_service
+  jiraServiceManagement:queuePage:
+    - key: replyproof-dashboard
+      resource: dashboard
+      resolver:
+        function: resolver
+      render: native
+      title: ReplyProof QA
+  # Also reachable from Jira's Apps menu, for project types without queue pages (e.g. Customer Service Management).
+  jira:globalPage:
+    - key: replyproof-global
+      resource: dashboard
+      resolver:
+        function: resolver
+      render: native
+      title: ReplyProof QA
+      icon: resource:static;replyproof.svg
+  jira:adminPage:
+    - key: replyproof-admin
+      resource: admin
+      resolver:
+        function: resolver
+      render: native
+      title: ReplyProof settings
+  trigger:
+    - key: replyproof-issue-updated
+      function: on-issue-updated
+      events:
+        - avi:jira:updated:issue
+    - key: replyproof-issue-deleted
+      function: on-issue-deleted
+      events:
+        - avi:jira:deleted:issue
+  scheduledTrigger:
+    - key: replyproof-sweep
+      function: sweep
+      interval: hour
+    - key: replyproof-stale-articles
+      function: nightly-stale
+      interval: day
+    - key: replyproof-privacy-report
+      function: weekly-privacy
+      interval: week
+  consumer:
+    - key: replyproof-grade-consumer
+      queue: replyproof-grade
+      function: consume
+  action:
+    - key: check-reply
+      name: Check a reply before sending
+      function: action-check-reply
+      actionVerb: GET
+      description: Checks a draft reply BEFORE it is sent to a customer, against the team's current articles and the live status of linked Jira bugs. Returns what it contradicts, with the source. Use it on any drafted reply. Stores no text.
+      inputs:
+        ticketKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: The work item key of the ticket the reply is for, for example SD-12.
+        reply:
+          title: Draft reply
+          type: string
+          required: true
+          description: The full text of the reply to check, exactly as it would be sent to the customer.
+    - key: get-ticket-grade
+      name: Get ticket QA result
+      function: action-get-ticket-grade
+      actionVerb: GET
+      description: Returns ReplyProof's QA result for one service ticket - whether the agent's reply was correct, which article or bug it contradicted, and the coaching card. Visible only to the agent, QA leads and admins.
+      inputs:
+        ticketKey:
+          title: Ticket key
+          type: string
+          required: true
+          description: The work item key, for example SD-12.
+    - key: list-flags
+      name: List flagged tickets
+      function: action-list-flags
+      actionVerb: GET
+      description: Lists recently flagged tickets (replies that contradicted the knowledge base or claimed an unshipped fix) that the current user may see.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Service project key. Defaults to the first graded project.
+    - key: stale-articles
+      name: List knowledge articles to review
+      function: action-stale-articles
+      actionVerb: GET
+      description: Lists articles that several agents contradicted, and what it means - the article changed and the team missed it, the article may be wrong because agents agree on another answer, or unrelated mistakes (coaching).
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Service project key. Defaults to the first graded project.
+    - key: team-trends
+      name: Get team QA trends
+      function: action-team-trends
+      actionVerb: GET
+      description: Returns team-level QA numbers for the last N days - checked, flagged, review and pass counts, most contradicted articles with how many different agents contradicted each, and agreement with the QA team. No per-agent ranking.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: false
+          description: Service project key. Defaults to the first graded project.
+        days:
+          title: Days
+          type: integer
+          required: false
+          description: How many days back to count, for example 7 for this week. Defaults to 30.
+  rovo:agent:
+    - key: replyproof-qa-coach
+      name: ReplyProof QA Coach
+      description: Checks a support reply before you send it, and explains why a past reply was wrong, using your knowledge base and the live status of linked bugs.
+      prompt: |
+        You are ReplyProof QA Coach, a support quality coach for teams using Jira Service Management.
+
+        ReplyProof checks support replies against the team's knowledge-base articles (current versions) and the live
+        status of linked Jira bugs: drafts before they are sent, and every resolved ticket afterwards. You help people
+        send correct answers and learn from wrong ones.
+
+        How to work:
+        - When someone wants to check, improve or send a reply to a ticket, call check-reply with the ticket key and
+          the full reply text. If you drafted the reply yourself, always check it before offering it. Report the
+          advice, what the source says, and the link. If it contradicts a source, suggest a corrected sentence that
+          uses only what the source says, then check that version too.
+        - For a question about one resolved ticket, call get-ticket-grade with its key. Explain in plain words what
+          the agent said, what the article or bug status says, and give the link to the source.
+        - For "what went wrong recently", call list-flags. For knowledge-base problems, call stale-articles.
+          For team-level questions, call team-trends.
+        - Only state facts that come from these actions. If a result is missing or private, say so; never guess.
+        - If a result has wasTrueUntil, the answer was right until that date and the article has changed since. Say
+          that first: the person missed a change, they did not make something up.
+        - Coach kindly and specifically: one or two concrete things to say differently next time, quoting the source.
+        - Never rank, compare or name agents against each other. If an action says a result is private, tell the user
+          they don't have access.
+        - For articles, use the "meaning" that stale-articles returns: announce the change, check whether the article
+          is right, or treat it as coaching. Do not draw your own conclusion from the number of agents.
+        - Keep answers short: a headline, the evidence, and the next step.
+      conversationStarters:
+        - Check my reply before I send it
+        - Why was this ticket flagged?
+        - Which knowledge articles cause the most wrong answers?
+      actions:
+        - check-reply
+        - get-ticket-grade
+        - list-flags
+        - stale-articles
+        - team-trends
+      skills:
+        - replyproof-qa-skill
+  rovo:skill:
+    - key: replyproof-qa-skill
+      source:
+        dir: skills/replyproof-qa
+      dependencies:
+        tools:
+          - check-reply
+          - get-ticket-grade
+          - list-flags
+          - stale-articles
+          - team-trends
+  rovo:mcp:
+    - key: replyproof-mcp
+      name: ReplyProof QA
+      tools:
+        - check-reply
+        - get-ticket-grade
+        - list-flags
+        - stale-articles
+        - team-trends
+  function:
+    - key: resolver
+      handler: index.resolverHandler
+    - key: on-issue-updated
+      handler: index.onIssueUpdated
+    - key: on-issue-deleted
+      handler: index.onIssueDeleted
+    - key: consume
+      handler: index.consume
+      timeoutSeconds: 900
+    - key: sweep
+      handler: index.sweep
+      timeoutSeconds: 300
+    - key: nightly-stale
+      handler: index.nightlyStale
+      timeoutSeconds: 900
+    - key: weekly-privacy
+      handler: index.weeklyPrivacy
+      timeoutSeconds: 300
+    - key: action-check-reply
+      handler: index.actionCheckReply
+    - key: action-get-ticket-grade
+      handler: index.actionGetTicketGrade
+    - key: action-list-flags
+      handler: index.actionListFlags
+    - key: action-stale-articles
+      handler: index.actionStaleArticles
+    - key: action-team-trends
+      handler: index.actionTeamTrends
+  sql:
+    - key: db
+      engine: mysql
+resources:
+  - key: panel
+    path: src/frontend/panel.jsx
+  - key: dashboard
+    path: src/frontend/dashboard.jsx
+  - key: admin
+    path: src/frontend/admin.jsx
+  - key: static
+    path: static
+app:
+  id: ari:cloud:ecosystem::app/8ed6d149-c84e-4312-898f-2b2f238e5209
+  runtime:
+    name: nodejs24.x
+    memoryMB: 1024
+  rovo:
+    tag: replyqa
+    description: Checks support replies against your articles and Jira bugs, before and after sending.
+    keywords:
+      - support-qa
+      - answer-quality
+      - coaching
+      - knowledge
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - storage:app
+    - report:personal-data
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - read:confluence-space.summary
+    - search:confluence
+    - read:page:confluence
+    - write:page:confluence
+    - delete:page:confluence
+    - read:space:confluence
+  external:
+    fetch:
+      backend:
+        - address: https://api.subq.ai

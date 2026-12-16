@@ -1,0 +1,26 @@
+// Rovo / MCP actions (GET). The logic and permission rules live in rovo/actions.js; this wires them to Forge.
+import { createActions, callerOf } from '../rovo/actions.js';
+import { checkBeforeSending } from '../pipeline/draft-check.js';
+import { db, settingsStore, ensureMigrated, rolesFor } from '../forge/platform.js';
+import { draftDeps } from './grading.js';
+
+const actions = createActions({
+  getGrade: async (k) => { await ensureMigrated(); return db.getGrade(k); },
+  listGrades: async (q) => { await ensureMigrated(); return db.listGrades(q); },
+  calibration: (p) => db.calibration(p),
+  listArticleReviews: async (p) => { await ensureMigrated(); return db.listArticleReviews(p); },
+  outcomeCounts: async (p, since) => { await ensureMigrated(); return db.outcomeCounts(p, since); },
+  topArticles: async (p, since) => { await ensureMigrated(); return db.topArticles(p, since); },
+  roles: rolesFor,
+  checkBeforeSending: async (input, accountId) => { await ensureMigrated(); return checkBeforeSending(input, accountId, draftDeps()); },
+});
+
+// Identity comes from the platform (signed principal first), never from model-provided inputs.
+const caller = callerOf;
+const defaultProject = async (payload) => payload?.projectKey || (await settingsStore.get()).projects[0];
+
+export const actionGetTicketGrade = (payload, context) => actions.getTicketGrade({ ticketKey: payload?.ticketKey }, caller(payload, context));
+export const actionListFlags = async (payload, context) => actions.listFlags({ projectKey: await defaultProject(payload) }, caller(payload, context));
+export const actionStaleArticles = async (payload, context) => actions.staleArticles({ projectKey: await defaultProject(payload) }, caller(payload, context));
+export const actionTeamTrends = async (payload, context) => actions.teamTrends({ projectKey: await defaultProject(payload), days: payload?.days }, caller(payload, context));
+export const actionCheckReply = (payload, context) => actions.checkReply({ ticketKey: payload?.ticketKey, reply: payload?.reply }, caller(payload, context));

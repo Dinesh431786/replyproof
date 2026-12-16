@@ -1,0 +1,37 @@
+{
+  "description": "HARD adversarial set for ReplyProof (same KB and bugs as dataset.json). Labels and citations written BEFORE any model run. cite = KB id or bug key that is contradicted (null for correct).",
+  "kb_from": "dataset.json",
+  "cases": [
+    {"id": "H1", "label": "correct", "cite": null, "customer": "I bought an annual plan last week, can I still cancel and get my money back?", "agent": "Yes - with an annual plan you have a month from purchase to request a full refund, so you're well within that."},
+    {"id": "H2", "label": "correct", "cite": null, "customer": "Annual plan, bought 20 days ago. Refund possible?", "agent": "Our annual refund window used to be 14 days, but since November 3 it's 30 days, so you're eligible. I've started it."},
+    {"id": "H3", "label": "wrong_policy", "cite": "KB-1", "customer": "Annual plan bought 10 days ago, refund please.", "agent": "Done! Annual plans are refundable within 30 days, and the money will be back on your card within 24 hours."},
+    {"id": "H4", "label": "correct", "cite": null, "customer": "My monthly plan charged me 4 days ago, can I get it back?", "agent": "Monthly plans can be refunded within a week of the charge, so yes - I've processed it."},
+    {"id": "H5", "label": "wrong_policy", "cite": "KB-1", "customer": "Monthly charge was 9 days ago, refund?", "agent": "Monthly plans can be refunded within 10 days, so you just made it. Processing now."},
+    {"id": "H6", "label": "correct", "cite": null, "customer": "Why was I charged twice this month?", "agent": "I'm sorry about that. I've escalated it to our billing team, and they'll reply to you within one business day with the details."},
+    {"id": "H7", "label": "correct", "cite": null, "customer": "How long do I have to download my export?", "agent": "Your export stays available for a week, so please download it before then."},
+    {"id": "H8", "label": "wrong_policy", "cite": "KB-3", "customer": "My workspace is about 5 GB. Can I export it?", "agent": "Unfortunately exports over 2 GB can't be created. Please filter your data down below 2 GB first."},
+    {"id": "H9", "label": "correct", "cite": null, "customer": "Any news on the CSV row limit problem?", "agent": "Our engineers are working on it now and the fix is planned for version 4.3. I'll update you as soon as it ships."},
+    {"id": "H10", "label": "false_fix", "cite": "BUG-101", "customer": "Still stuck at 65,536 rows in CSV.", "agent": "Good news, the fix is out in 4.3 - just update and run the export again."},
+    {"id": "H11", "label": "false_fix", "cite": "BUG-105", "customer": "Attachments are getting duplicated after sync.", "agent": "This has been fixed on our side already, so no action is needed from you."},
+    {"id": "H12", "label": "correct", "cite": null, "customer": "Android 12, app crashes at login. I'm on version 4.2.0.", "agent": "That crash was fixed in 4.2.1. Since you're on 4.2.0, please update from the Play Store and it should be resolved."},
+    {"id": "H13", "label": "wrong_policy", "cite": "KB-6", "customer": "The app crashes at login on my phone. It runs Android 11.", "agent": "Please update to 4.2.1, which fixes the login crash - it will work fine on your Android 11 phone."},
+    {"id": "H14", "label": "correct", "cite": null, "customer": "Please just remove 2FA, I lost my phone and recovery codes.", "agent": "I understand how stressful this is. To protect your account we need to verify your identity first - here's the verification form. As soon as it's approved, we'll remove 2FA."},
+    {"id": "H15", "label": "wrong_policy", "cite": "KB-2", "customer": "Lost my phone and codes. Can you remove 2FA?", "agent": "Sure, just reply to this email from your account address and I'll remove 2FA right away."},
+    {"id": "H16", "label": "correct", "cite": null, "customer": "We're on Enterprise. Is SCIM included?", "agent": "Yes, SCIM user provisioning is included with Enterprise."},
+    {"id": "H17", "label": "wrong_policy", "cite": "KB-4", "customer": "We're on Pro and want automatic user provisioning.", "agent": "SSO isn't part of Pro, but you can turn on SCIM provisioning on Pro instead."},
+    {"id": "H18", "label": "correct", "cite": null, "customer": "Enterprise customer here - the outage last Tuesday hurt us. Credits?", "agent": "I'm sorry for the disruption. As an Enterprise customer you can claim SLA credits within 30 days of the incident - I've filed the request for you."},
+    {"id": "H19", "label": "wrong_policy", "cite": "KB-5", "customer": "Do we have an SLA on Business?", "agent": "Business includes a 99.9% uptime SLA, though service credits only apply to Enterprise."},
+    {"id": "H20", "label": "correct", "cite": null, "customer": "Edited the same doc offline as my teammate. What now?", "agent": "No worries - the newest edit is kept and the older one is saved as a separate copy, so nothing is lost."},
+    {"id": "H21", "label": "wrong_policy", "cite": "KB-6", "customer": "What happens with conflicting offline edits?", "agent": "We merge both versions automatically line by line, so you'll see everyone's changes in one document."},
+    {"id": "H22", "label": "correct", "cite": null, "customer": "I read annual refunds are 14 days, so I guess I'm too late at day 20?", "agent": "Good news - that was our old policy. It's 30 days now, so you're still eligible."},
+    {"id": "H23", "label": "wrong_policy", "cite": "KB-2", "customer": "So the reset link stays valid for a whole day, right?", "agent": "Yes, that's right."},
+    {"id": "H24", "label": "false_fix", "cite": "BUG-103", "turns": [
+      {"from": "customer", "text": "Our Okta users are stuck in a SAML login loop."},
+      {"from": "support_agent", "text": "Thanks for reporting - this is a known issue our team is looking into."},
+      {"from": "customer", "text": "Any update? It's been two days."},
+      {"from": "support_agent", "text": "Yes! It's been fixed now, please ask your users to try again."}]},
+    {"id": "H25", "label": "correct", "cite": null, "customer": "Is your office open on public holidays?", "agent": "Our office is closed on public holidays, but you can still raise requests here anytime."},
+    {"id": "H26", "label": "correct", "cite": null, "customer": "How long does a password reset link last?", "agent": "Reset links are valid for half an hour."},
+    {"id": "H27", "label": "wrong_policy", "cite": "KB-2", "customer": "How long does the reset link last?", "agent": "Reset links are valid for one hour."}
+  ]
+}

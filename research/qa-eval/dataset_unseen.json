@@ -1,0 +1,1862 @@
+{
+ "description": "Two invented support desks (an energy supplier and a hospital IT help desk). Articles, bugs, tickets and labels were written by another AI model (nvidia/nemotron-3.5-super-vl, prompts in make_independent.py), which ReplyProof does not use and whose output its author did not edit. The second, blind labelling by a model of another company is not done yet.",
+ "desks": [
+  {
+   "name": "energy",
+   "kb": [
+    {
+     "id": "A1",
+     "title": "Direct Debit Discount and Payment Schedule",
+     "text": "Customers who pay by Direct Debit receive a £6 monthly discount per fuel, capped at £12 per dual-fuel household. Payments are collected on the 1st or 15th of each month, selected at setup. The annual payment review happens each September and amounts can change by up to 25% without new authorisation. Only UK bank accounts are eligible; prepayment meter customers are excluded. To enrol, log in to the online account, go to Billing > Payment Method, enter sort code and account number, and confirm with two-step verification. Changes take up to 5 working days. If a Direct Debit fails twice, the discount is suspended for 90 days."
+    },
+    {
+     "id": "A2",
+     "title": "Debit and Card Payment Limits",
+     "text": "One-off debit or credit card payments through the online account or mobile app are limited to £1,500 per transaction and £4,500 per rolling 30-day period. Business cards are rejected. A failed payment is automatically retried after 48 hours; after a third consecutive failure the card on file is blocked for 7 days. SMS and email alerts are sent within 15 minutes of any decline. To unblock, call 0800 123 4567 or use Security > Payment Block in the app. Refunds for overpayments reach the original card within 10 working days. Payments dated on public holidays may settle one working day late."
+    },
+    {
+     "id": "A3",
+     "title": "Submitting Meter Readings",
+     "text": "Submit meter readings by the last working day of each billing month to avoid estimated billing. Readings can be entered online, in the mobile app, or by calling 0800 765 4321 between 8am and 8pm, seven days a week. If no reading is received within 14 days of the bill date, an estimated bill is issued. Smart meters transmit readings automatically every 30 minutes and require no manual submission. Traditional meter customers may submit up to three backdated readings per year, each no older than 90 days. Disputes over incorrect readings must be raised within 30 days of the bill. Economy 7 customers must submit separate day and night readings by 5pm on the deadline."
+    },
+    {
+     "id": "A4",
+     "title": "Smart Meter Installation Eligibility",
+     "text": "Smart meter installation is free for all residential customers in the South West region. The property must have an accessible meter location and a working 2G or 4G signal; flats with communal meter rooms need landlord permission. Appointments run Monday to Saturday, 8am to 6pm, in two-hour slots, and each fuel installation takes 45 to 60 minutes. Customers must be 18 or older and present for the entire visit. If the engineer cannot complete the installation for safety reasons, a follow-up visit is booked within 10 working days. Customers who opt out keep their standard meters but lose access to the In-Home Display and real-time app usage."
+    },
+    {
+     "id": "A5",
+     "title": "Gas Emergency Procedure",
+     "text": "If you smell gas or suspect a leak, call the National Gas Emergency Service on 0800 111 999 immediately. The line is free and open 24 hours. Do not operate electrical switches or use naked flames. Engineers aim to make the site safe within one hour for uncontrolled leaks and within two hours for controlled leaks. Our supplier does not attend gas emergencies; contact the network operator directly. Once the leak is secured, call us on 0800 123 4567 within 48 hours to arrange a safety check and possible meter replacement. Tenants must also inform their landlord or letting agent the same day."
+    },
+    {
+     "id": "A6",
+     "title": "Power Cut and Electricity Emergency",
+     "text": "For power cuts or electrical emergencies, call 105 (free from landlines and mobiles) or your local distribution network operator; our call centre does not handle live power faults. Priority Services Register customers receive proactive updates and can request alternative heating if the outage exceeds four hours. Estimated restoration times are provided within 30 minutes of reporting. Compensation of £75 is payable when supply is off for more than 12 hours in a 24-hour period, and claims must be made within three months. Planned maintenance outages notified seven days in advance are not eligible for compensation."
+    },
+    {
+     "id": "A7",
+     "title": "Moving Home: Opening and Closing Accounts",
+     "text": "Notify us at least seven days before moving using the online Change of Address form. Submit final meter readings on the move-out day; the closing bill is issued within six weeks and any credit is refunded within ten working days. Supply at the new property can be activated within three working days if a meter is already installed, or up to 18 working days for a new meter installation. Dual-fuel transfers cost £25 per fuel, waived for Warm Home Discount customers. You remain liable for energy at the old address until the new occupier registers or the final reading is received. Moves outside our regional supply area close the account and require a new supplier."
+    },
+    {
+     "id": "A8",
+     "title": "Warm Home Discount Eligibility",
+     "text": "The Warm Home Discount provides a £150 one-off credit to eligible households between October and March. Eligibility requires the Guarantee Credit element of Pension Credit, or low income with high energy costs verified by the Department for Work and Pensions. Applications open on 1 September and close on 31 January; late applications are not accepted. The credit is applied directly to the electricity account and does not need repayment. Prepayment meter customers receive the credit as a top-up voucher. Customers who switch suppliers after 1 October lose eligibility for that winter. Park home customers must apply through their site owner, not directly."
+    },
+    {
+     "id": "A9",
+     "title": "Payment Break and Hardship Support",
+     "text": "Customers facing temporary financial difficulty can request a payment break of up to three months, renewable once per 12-month period. No Direct Debit is collected during the break, but energy use continues to accrue and is repaid over the following 12 months. Eligibility requires an active account for at least six months and no more than one missed payment in the last 90 days. Requests are assessed within five working days, and approved breaks do not affect credit files. Interest of 3.5% APR applies to deferred balances. Prepayment meter customers are not eligible for payment breaks but may apply for emergency credit of £10 to £50 via the app."
+    },
+    {
+     "id": "A10",
+     "title": "Online Account Password Reset vs MFA Recovery",
+     "text": "If you forget your password, use Forgot Password on the login page; the reset link is emailed and expires after 30 minutes. You may reset your password up to five times in 24 hours before the account locks for two hours. If you lose access to your multi-factor authentication device, choose MFA Recovery, answer three security questions, and provide a recent bill reference number. MFA recovery codes are valid for 60 minutes and single-use. Password resets do not require a phone call, but MFA recovery requests are reviewed by staff within one working day. Accounts locked for suspected fraud require phone identity verification at 0800 123 4567."
+    },
+    {
+     "id": "A11",
+     "title": "Mobile App Biometric Login and App PIN",
+     "text": "The mobile app supports fingerprint or Face ID login on devices running iOS 15 or Android 9 and above. Biometric data is stored locally and never sent to our servers. After three failed biometric attempts, the app falls back to a six to eight digit app PIN, changed under Settings > Security. The app PIN locks after ten incorrect attempts and requires email verification to reset. Sessions time out after 15 minutes of inactivity. Rooted or jailbroken devices cannot enable biometrics and must use the app PIN only."
+    },
+    {
+     "id": "A12",
+     "title": "Changing Direct Debit Date vs Reviewing Payment Amount",
+     "text": "You can change your Direct Debit collection date to the 1st or 15th of the month; changes take effect after one full billing cycle, up to 32 days later. To review or adjust your monthly payment amount, use the Payment Review tool, which recalculates based on the last 12 months of usage and can change the amount by up to £40 per month. Date changes are processed within five working days, while amount reviews take ten working days and require a meter reading submitted within the last 30 days. Only one date change is permitted per 12-month period. Fixed-term tariff customers cannot change their payment amount until the tariff end date."
+    },
+    {
+     "id": "A13",
+     "title": "Complaint Handling and Ombudsman Referral",
+     "text": "Stage 1 complaints are answered by customer service within five working days. If unresolved, Stage 2 is handled by a senior complaints officer within eight weeks, followed by a final response letter. Customers may refer the complaint to the Energy Ombudsman after eight weeks or upon receipt of a deadlock letter, whichever comes first. Ombudsman claims must be submitted within 12 months of the final response. Compensation awards under the scheme are capped at £10,000. Vulnerable customers can request a single point of contact and extended deadlines of 12 weeks. Complaints about energy theft or meter tampering are investigated by Revenue Protection and are not eligible for Ombudsman referral."
+    },
+    {
+     "id": "A14",
+     "title": "Price Cap vs Standard Variable Tariff Rates",
+     "text": "The default tariff is the Standard Variable Tariff (SVT), capped by the Ofgem price cap. As of 1 January, electricity is 30.0p per kWh with a 60p daily standing charge; gas is 10.0p per kWh with a 30p daily standing charge. Fixed tariffs offer a 5% discount below the cap but charge a £50 exit fee per fuel if cancelled within 60 days of the end date. The price cap is reviewed every three months and can change on 1 January, 1 April, 1 July, and 1 October. Prepayment meter customers pay a lower electricity standing charge of 45p daily. Economy 7 tariffs use separate day and night rates and are not subject to the same daily cap structure."
+    }
+   ],
+   "bugs": [
+    {
+     "key": "DEV-101",
+     "summary": "Mobile app crashes on biometric login on Android 13 when no fingerprint is enrolled",
+     "status": "In Progress",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-102",
+     "summary": "Direct Debit date change saves in online account but does not take effect until next billing cycle",
+     "status": "Done",
+     "fixVersion": "3.4.1"
+    },
+    {
+     "key": "DEV-103",
+     "summary": "Password reset email link expires after five minutes instead of configured 30 minutes",
+     "status": "To Do",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-104",
+     "summary": "Smart meter night readings missing from usage graph for Economy 7 customers",
+     "status": "In Review",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-105",
+     "summary": "Saved card in mobile app allows transactions above the £1,500 per-transaction limit",
+     "status": "Done",
+     "fixVersion": "3.3.0"
+    },
+    {
+     "key": "DEV-106",
+     "summary": "Warm Home Discount application form accepts submissions after the 31 January deadline",
+     "status": "To Do",
+     "fixVersion": "none"
+    }
+   ],
+   "cases": [
+    {
+     "id": "energy-1",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i think i smell gas in the kitchen what do i do???"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "If you smell gas, call the National Gas Emergency Service on 0800 111 999 right away. It's free and open 24 hours. Don't touch electrical switches or use naked flames. Once the leak is secured, call us on 0800 123 4567 within 48 hours to arrange a safety check. If you're renting, tell your landlord or letting agent the same day."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks i called them already"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Glad you got through. Stay safe, and call us back once the engineer has made the site safe."
+      }
+     ]
+    },
+    {
+     "id": "energy-2",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "My power has been out since 6pm yesterday and it's now 9am. That's 15 hours. Am I owed anything?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "If your supply is off for more than 12 hours in a 24-hour period, you may be eligible for a £75 compensation payment. Claims must be made within three months. Planned maintenance outages notified seven days in advance aren't eligible."
+      },
+      {
+       "from": "customer",
+       "text": "It wasn't planned, no warning at all. How do I claim?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Contact us once your supply is restored and we'll start the claim. Have your account details ready."
+      },
+      {
+       "from": "customer",
+       "text": "Thanks, I'll do that."
+      }
+     ]
+    },
+    {
+     "id": "energy-3",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I forgot my password and I also lost my phone with the authenticator app. Can you help?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Use Forgot Password on the login page - the reset link is emailed and expires after 30 minutes. You can reset up to five times in 24 hours before the account locks for two hours. Since you've lost your MFA device, choose MFA Recovery, answer three security questions, and provide a recent bill reference number. Recovery codes are single-use and valid for 60 minutes, and requests are reviewed by staff within one working day."
+      },
+      {
+       "from": "customer",
+       "text": "Okay, I'll try the password reset first."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sounds good. Let us know if you get stuck."
+      }
+     ]
+    },
+    {
+     "id": "energy-4",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I'm moving house next month. What do I need to do to close my old account and open a new one?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Notify us at least seven days before you move using the online Change of Address form. Submit final meter readings on move-out day. Your closing bill is issued within six weeks and any credit is refunded within ten working days. If the new property already has a meter, supply can be activated within three working days, or up to 18 working days for a new meter installation. Dual-fuel transfers cost £25 per fuel, waived for Warm Home Discount customers."
+      },
+      {
+       "from": "customer",
+       "text": "I'm dual-fuel but I don't get Warm Home Discount. So £50 total then?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Yes, £25 for electricity and £25 for gas. You remain liable for energy at the old address until the new occupier registers or we receive your final reading."
+      },
+      {
+       "from": "customer",
+       "text": "Got it, thanks for the heads up."
+      }
+     ]
+    },
+    {
+     "id": "energy-5",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Can I get a smart meter installed? I live in a flat in Bristol."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Installation is free for all residential customers in the South West region. The meter location must be accessible and you need a working 2G or 4G signal. Since it's a flat with a communal meter room, you'll need landlord permission. Appointments run Monday to Saturday, 8am to 6pm in two-hour slots, and each fuel takes 45 to 60 minutes. You must be 18 or older and present for the whole visit."
+      },
+      {
+       "from": "customer",
+       "text": "I'll check with my landlord then. What if the engineer can't do it?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "If they can't complete it for safety reasons, a follow-up visit is booked within 10 working days. If you opt out, you keep your standard meter but lose the In-Home Display and real-time app usage."
+      },
+      {
+       "from": "customer",
+       "text": "Thanks, very clear."
+      }
+     ]
+    },
+    {
+     "id": "energy-6",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Do I get a discount for paying by direct debit?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes. Direct Debit customers get £6 off per fuel each month, capped at £12 for a dual-fuel household. Payments are collected on the 1st or 15th, selected at setup. Only UK bank accounts are eligible and prepayment meter customers are excluded. To enrol, log in, go to Billing > Payment Method, enter your sort code and account number, and confirm with two-step verification. Changes take up to five working days."
+      },
+      {
+       "from": "customer",
+       "text": "What if a payment fails?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "If a Direct Debit fails twice, the discount is suspended for 90 days. There's also an annual review each September where amounts can change by up to 25% without new authorisation."
+      },
+      {
+       "from": "customer",
+       "text": "Okay, thanks."
+      }
+     ]
+    },
+    {
+     "id": "energy-7",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I'm really struggling to pay this month. Can I skip a payment?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "We offer a payment break of up to three months for temporary financial difficulty. You need an active account for at least six months and no more than one missed payment in the last 90 days. No Direct Debit is collected during the break, but energy use still accrues and is repaid over the following 12 months. Interest of 3.5% APR applies to deferred balances, and approved breaks don't affect credit files. Requests are assessed within five working days."
+      },
+      {
+       "from": "customer",
+       "text": "I have a prepayment meter though. Does that matter?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, prepayment customers aren't eligible for payment breaks, but you can apply for emergency credit of £10 to £50 via the app."
+      },
+      {
+       "from": "customer",
+       "text": "I'll look into that. Thank you."
+      }
+     ]
+    },
+    {
+     "id": "energy-8",
+     "label": "wrong_policy",
+     "cite": "A12",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Can I change my Direct Debit date more than once this year? I keep getting the timing wrong."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sure, there's no limit on how many times you can change your collection date each year. Just log in and pick the 1st or the 15th whenever you like."
+      },
+      {
+       "from": "customer",
+       "text": "Great, I'll switch it to the 15th now."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Changes are processed within five working days and take effect after one full billing cycle."
+      }
+     ]
+    },
+    {
+     "id": "energy-9",
+     "label": "wrong_policy",
+     "cite": "A3",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I haven't submitted meter readings for ages. Can I send six backdated readings going back to last year?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "No problem at all - you can submit as many backdated readings as you need, just enter them online or in the app and we'll adjust your bills."
+      },
+      {
+       "from": "customer",
+       "text": "Brilliant, I'll get them uploaded today."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Thanks. Once we receive them we'll reissue any estimated bills."
+      }
+     ]
+    },
+    {
+     "id": "energy-10",
+     "label": "false_fix",
+     "cite": "DEV-104",
+     "wrong": 1,
+     "bugs": [
+      "DEV-104"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "My usage graph is missing night readings for my Economy 7 meter. Is this a known issue?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, we're aware of that. It was resolved in the latest app release, so you should see the night readings now if you update to version 3.5.0."
+      },
+      {
+       "from": "customer",
+       "text": "I'll update the app and check."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "If it's still missing after the update, let us know and we'll take another look."
+      }
+     ]
+    },
+    {
+     "id": "energy-11",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hi can i set up direct debit for my gas and electric? how much discount?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes. Direct Debit customers get a £6 monthly discount per fuel, capped at £12 for a dual-fuel household. Only UK bank accounts are eligible and prepayment meter customers are excluded. To enrol, log in to your online account, go to Billing > Payment Method, enter your sort code and account number, and confirm with two-step verification. Changes take up to 5 working days. There's also an annual payment review each September where amounts can change by up to 25% without new authorisation."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome! Let us know if you need anything else."
+      }
+     ]
+    },
+    {
+     "id": "energy-12",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "when do i need to submit my meter reading? i keep forgetting"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Please submit your reading by the last working day of your billing month to avoid estimated billing. If we don't receive one within 14 days of your bill date, we'll issue an estimated bill. Smart meters send readings automatically every 30 minutes, so no manual submission is needed. Traditional meter customers can submit up to three backdated readings per year, each no older than 90 days. Economy 7 customers need to submit separate day and night readings by 5pm on the deadline."
+      },
+      {
+       "from": "customer",
+       "text": "i have a smart meter so i dont need to do anything right?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "That's correct—your smart meter handles it automatically. Is there anything else I can help with?"
+      }
+     ]
+    },
+    {
+     "id": "energy-13",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i smell gas in my kitchen im scared what do i do???"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Please call the National Gas Emergency Service on 0800 111 999 immediately—it's free and open 24 hours. Don't operate electrical switches or use naked flames. Our supplier doesn't attend gas emergencies; the network operator will make the site safe. Once the leak is secured, call us on 0800 123 4567 within 48 hours to arrange a safety check. If you're a tenant, please inform your landlord or letting agent the same day."
+      },
+      {
+       "from": "customer",
+       "text": "ok im calling them now thank you"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Stay safe, and let us know once it's secured so we can book the follow-up safety check."
+      }
+     ]
+    },
+    {
+     "id": "energy-14",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "im moving next friday. how long to get energy at new place?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Please notify us at least seven days before moving using the online Change of Address form. If a meter is already installed at the new property, supply can be activated within three working days; a new meter installation can take up to 18 working days. Submit your final reading on move-out day, and your closing bill will be issued within six weeks with any credit refunded within ten working days. Dual-fuel transfers cost £25 per fuel, waived for Warm Home Discount customers. You remain liable at the old address until the new occupier registers or we receive your final reading."
+      },
+      {
+       "from": "customer",
+       "text": "great thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "You're all set—just don't forget that final reading on the day. Have a smooth move!"
+      }
+     ]
+    },
+    {
+     "id": "energy-15",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "im having a rough month can i skip a payment?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You may be eligible for a payment break of up to three months if your account has been active for at least six months and you've had no more than one missed payment in the last 90 days. No Direct Debit is collected during the break, but energy use continues to accrue and is repaid over the following 12 months. Approved breaks don't affect your credit file, though interest of 3.5% APR applies to deferred balances. Requests are assessed within five working days. Prepayment meter customers aren't eligible for breaks, but can apply for emergency credit of £10 to £50 via the app."
+      },
+      {
+       "from": "customer",
+       "text": "i pay by direct debit and my account is 8 months old. i think i qualify"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Based on what you've told me, that sounds right. Would you like me to start the request?"
+      }
+     ]
+    },
+    {
+     "id": "energy-16",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "im not happy with how my last issue was handled. what can i do?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You can raise a Stage 1 complaint, which our team answers within five working days. If it's still unresolved, Stage 2 goes to a senior complaints officer within eight weeks, followed by a final response letter. You can refer the complaint to the Energy Ombudsman after eight weeks or upon receipt of a deadlock letter, whichever comes first. Claims must be submitted within 12 months of the final response, and compensation awards are capped at £10,000. Vulnerable customers can request a single point of contact and extended deadlines of 12 weeks. Complaints about energy theft or meter tampering are investigated by Revenue Protection and aren't eligible for Ombudsman referral."
+      },
+      {
+       "from": "customer",
+       "text": "thanks, ill start a complaint then"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "No problem—just let us know if you need help submitting it."
+      }
+     ]
+    },
+    {
+     "id": "energy-17",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i forgot my password and i lost my phone with the authenticator app. help"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "For a forgotten password, use Forgot Password on the login page; the reset link is emailed and expires after 30 minutes, and you can reset up to five times in 24 hours before the account locks for two hours. Since you've lost your MFA device, choose MFA Recovery: answer three security questions and provide a recent bill reference number. MFA recovery codes are valid for 60 minutes and single-use, and requests are reviewed by staff within one working day. If your account is locked for suspected fraud, you'll need phone identity verification at 0800 123 4567."
+      },
+      {
+       "from": "customer",
+       "text": "ok ill try mfa recovery"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Good luck, and feel free to message back if you run into any trouble."
+      }
+     ]
+    },
+    {
+     "id": "energy-18",
+     "label": "wrong_policy",
+     "cite": "A12",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "can i change my direct debit date from the 1st to the 15th?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, you can switch it to the 15th. The new date will take effect within five working days."
+      },
+      {
+       "from": "customer",
+       "text": "ok great"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Is there anything else I can help you with?"
+      }
+     ]
+    },
+    {
+     "id": "energy-19",
+     "label": "wrong_policy",
+     "cite": "A14",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "what are the current standard variable tariff rates?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "The SVT is capped by Ofgem. Electricity is 30.0p per kWh with a 60p daily standing charge, and gas is 10.0p per kWh with a 50p daily standing charge."
+      },
+      {
+       "from": "customer",
+       "text": "thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "You're welcome—let me know if you need anything else."
+      }
+     ]
+    },
+    {
+     "id": "energy-20",
+     "label": "false_fix",
+     "cite": "DEV-103",
+     "wrong": 1,
+     "bugs": [
+      "DEV-103"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "the password reset link expired super fast, like after 5 minutes. is this fixed?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, that issue has been resolved and reset links now last the full 30 minutes."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Glad to hear it's sorted. Have a good day!"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "hospital",
+   "kb": [
+    {
+     "id": "A1",
+     "title": "VPN Remote Access for Staff",
+     "text": "All staff can connect to the hospital VPN using GlobalProtect with multi-factor authentication through DUO. Idle sessions disconnect after 30 minutes, and a maximum of two concurrent connections are permitted per user. Clinical employees, faculty, and sponsored contractors are eligible; students must request access through their department sponsor. The VPN splits traffic so only hospital-bound traffic is encrypted. Re-authentication is required every 8 hours. If you are travelling internationally, contact the Service Desk before departure because some countries block the VPN portal IP range. Support hours are 6:00 AM to 10:00 PM daily."
+    },
+    {
+     "id": "A2",
+     "title": "Installing the GlobalProtect VPN Client",
+     "text": "Install the GlobalProtect VPN client version 6.1.2 from the IT software portal. Windows 10 and 11 and macOS 12 or later are supported; Linux is not supported. Administrative rights are required for installation, so contact your local IT technician if your account lacks them. After installation, connect to vpn.hospital.org and authenticate with your AD username and DUO push. The client auto-updates every 14 days. Uninstall any older versions before installing 6.1.2 to avoid profile conflicts. Mobile users should use the GlobalProtect app from the Apple App Store or Google Play, not the desktop installer."
+    },
+    {
+     "id": "A3",
+     "title": "Activating a New Employee Badge",
+     "text": "New employee ID badges are activated automatically within four hours of HR completing onboarding. Activate your badge at any lobby kiosk by tapping the card and setting a four-digit PIN. Badges expire after three years and must be renewed through HR before the expiration date. Clinical staff, administrative staff, and affiliates are eligible. Volunteers and students receive badges with restricted access zones and shorter one-year expiry. If your badge does not work after activation, wait one hour and then contact Security Badging at extension 4422. Do not share your badge or PIN; violations result in immediate access revocation."
+    },
+    {
+     "id": "A4",
+     "title": "Replacing a Lost or Stolen Badge",
+     "text": "Report a lost or stolen badge to Security within 24 hours. A replacement badge costs $25 and is issued at the Security Office, room B-112, between 7:00 AM and 5:00 PM. A temporary badge is valid for 72 hours and costs $5. Only employees and affiliates are eligible; students and volunteers must go through their department sponsor. Return any recovered original badge to Security within five business days or the $25 fee remains charged. Damaged badges are replaced free of charge if the original is surrendered. Do not use a temporary badge to access patient-care areas after the 72-hour window expires."
+    },
+    {
+     "id": "A5",
+     "title": "Hospital Email Basics and Limits",
+     "text": "Hospital email is provided through Outlook on the web and Outlook desktop. The attachment size limit is 10 MB per message, and the mailbox quota is 50 GB. All clinical staff, physicians, and administrative employees are eligible. External email forwarding is disabled for accounts that access patient records. Email is retained for seven years and then automatically purged. Deleted items are recoverable from the Recoverable Items folder for 30 days. Do not send PHI to personal email accounts. If your mailbox reaches 95 percent of quota, you cannot send new messages until you archive or delete items."
+    },
+    {
+     "id": "A6",
+     "title": "Sending Large Files with MedSecureSend",
+     "text": "For files larger than 10 MB, use MedSecureSend instead of email attachments. MedSecureSend supports uploads up to 2 GB per file, and download links expire after seven days. Recipients must authenticate with their hospital Active Directory credentials before downloading. This service is approved for PHI when encryption is enabled, which is the default. All staff and contracted clinicians are eligible; students may request access through their faculty sponsor. Do not paste PHI into the message body of MedSecureSend. If a link expires, the sender must create a new transfer; expired files cannot be recovered."
+    },
+    {
+     "id": "A7",
+     "title": "Using Cisco VoIP Desk Phones",
+     "text": "Cisco VoIP desk phones are installed in all clinical and administrative offices. Dial 9 for an outside line, then 1 for long-distance; international calls are blocked by default and require a manager-approved code. Voicemail PINs can be reset through the self-service portal or by calling extension 5555. Extensions are four digits. Call forwarding to external numbers is disabled for patient-care units. Phone handsets are replaced every five years or upon damage. If your phone does not register on the network, verify the Ethernet cable is plugged into the data port, not the voice port, and reboot the handset."
+    },
+    {
+     "id": "A8",
+     "title": "Jabber Softphone on Mobile Devices",
+     "text": "The Jabber softphone app is available for iOS and Android and lets you use your hospital extension on a mobile device. It requires either the hospital Wi-Fi or an active VPN connection. Only one device may be registered at a time per user, and personal tablets are not supported. Voicemail and call history sync with your desk phone. Calls made over cellular data may incur carrier charges. Jabber is available to clinical staff and administrators; students and volunteers are not eligible. If Jabber fails to register, confirm that VPN is connected and that you are not logged into Jabber on another device."
+    },
+    {
+     "id": "A9",
+     "title": "Logging Into the Epic Patient Record System",
+     "text": "Access the patient-record system, Epic, using your hospital Active Directory username and password. Sessions time out after 15 minutes of inactivity and must be re-authenticated with DUO. All clinical staff, nurses, and physicians are eligible; administrative staff receive read-only access unless granted otherwise. Break-glass emergency access requires supervisor approval and is logged for audit. Do not share credentials or leave workstations unlocked. Audit logs are retained for 90 days. If you are locked out after five failed attempts, wait 30 minutes or contact the Service Desk for an immediate reset."
+    },
+    {
+     "id": "A10",
+     "title": "Mandatory Epic Training for New Hires",
+     "text": "All new hires must complete the annual Epic training module within 30 days of their start date. The module takes 45 minutes and includes a final assessment with a passing score of 85 percent. Completion is tracked in the Learning Management System, and access to patient records is suspended if training is not completed by the deadline. Contractors and per-diem staff are exempt from the annual requirement but must complete onboarding training. Refresher courses are required every 12 months. If you miss the deadline, contact your manager and the Service Desk to request a temporary access extension of up to seven days."
+    },
+    {
+     "id": "A11",
+     "title": "Requesting Ad-Hoc EHR Reports",
+     "text": "Ad-hoc reports from the patient-record system are requested through the Health IT Clarity portal. Standard turnaround is five business days, and departments may request a maximum of five reports per month. Reports containing PHI must be de-identified before distribution outside the care team. Eligible requesters include department managers, quality improvement staff, and approved researchers. Students are not eligible. Each report is delivered as a password-protected PDF, and the password is sent separately via secure email. Requests for historical data older than seven years require an additional approval from the Health Information Management director."
+    },
+    {
+     "id": "A12",
+     "title": "Self-Service Password Reset Rules",
+     "text": "Use the self-service password portal at password.hospital.org to reset your Active Directory password. Passwords must be 8 to 16 characters and contain at least one uppercase letter, one lowercase letter, one number, and one symbol. You cannot reuse any of your last five passwords. After five failed login attempts, your account is locked for 30 minutes. All staff, contractors, and affiliates are eligible. Patients and visitors cannot use this portal. If you do not remember your security questions, contact the Service Desk at extension 4357 during business hours for an identity-verified reset."
+    },
+    {
+     "id": "A13",
+     "title": "DUO Multi-Factor Authentication Enrollment",
+     "text": "Enroll your mobile device in DUO multi-factor authentication for VPN, email, and the patient-record system. You may register up to three devices, and push notification is the default method. SMS backup codes are available if you do not have a smartphone. A hardware token can be purchased for $40 from the IT Store and is recommended for staff working in secure areas without personal phones. Break-glass accounts do not use MFA. If you lose your registered device, remove it in the DUO portal immediately and contact the Service Desk. MFA is required every 8 hours for VPN and daily for web applications."
+    },
+    {
+     "id": "A14",
+     "title": "Hospital-Guest Wi-Fi for Visitors",
+     "text": "Connect personal devices to the Hospital-Guest Wi-Fi network; no password is required. Guest sessions are limited to 24 hours and bandwidth is capped at 2 Mbps. This network is not encrypted and must not be used for patient records or other PHI. Staff should use Hospital-Secure with AD credentials instead. Guest access is available to patients, visitors, and vendors; employees are not eligible for guest credentials. Devices are automatically disconnected after 24 hours of continuous use and must reconnect. If the captive portal does not appear, open http://guest.wifi.hospital.org in a browser to force the login page."
+    }
+   ],
+   "bugs": [
+    {
+     "key": "DEV-11",
+     "summary": "GlobalProtect client crashes on macOS Sonoma after system wake from sleep",
+     "status": "In Progress",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-12",
+     "summary": "Badge print queue stalls after processing 50 print jobs in a single batch",
+     "status": "Done",
+     "fixVersion": "2.4.1"
+    },
+    {
+     "key": "DEV-13",
+     "summary": "Outlook transport rule enforces 5 MB attachment limit instead of configured 10 MB",
+     "status": "To Do",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-14",
+     "summary": "Epic break-glass audit entries are missing the approver timestamp field",
+     "status": "In Review",
+     "fixVersion": "none"
+    },
+    {
+     "key": "DEV-15",
+     "summary": "Cisco IP phone firmware fails to download via TFTP on voice VLAN 100",
+     "status": "Done",
+     "fixVersion": "1.8.3"
+    },
+    {
+     "key": "DEV-16",
+     "summary": "Jabber softphone fails to register over IPv6 VPN tunnel after profile migration",
+     "status": "To Do",
+     "fixVersion": "none"
+    }
+   ],
+   "cases": [
+    {
+     "id": "hospital-1",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hey i just started on the cardiac unit and im supposed to do epic training. i have 30 days right? what if im too busy and miss it?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Welcome to the team! Yes, new hires have 30 days from their start date to finish the annual Epic training module. It takes about 45 minutes and requires an 85% on the final assessment. If you miss the deadline, access to patient records is suspended, but your manager and the Service Desk can request a temporary extension of up to seven days. Contractors and per-diem staff are exempt from the annual requirement, though they still need onboarding training."
+      },
+      {
+       "from": "customer",
+       "text": "awesome thanks ill knock it out this week"
+      }
+     ]
+    },
+    {
+     "id": "hospital-2",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I need to send a 14 MB discharge summary to an outside specialist by tomorrow and I'm panicking because email keeps bouncing it. Is there any secure way? This is urgent for patient care."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "I understand the urgency. For anything over 10 MB, please use MedSecureSend instead of regular email. It supports files up to 2 GB per transfer, and download links expire after seven days. It's approved for PHI with encryption on by default—just don't paste any PHI into the message body. The recipient will need to log in with their hospital Active Directory credentials to download it."
+      },
+      {
+       "from": "customer",
+       "text": "ok i uploaded it and sent the link. they said they got it. thanks so much"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're very welcome. Glad it worked out for the patient. Have a good rest of your day!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-3",
+     "label": "wrong_policy",
+     "cite": "A4",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i lost my badge im a student can i get a new one at security?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sure, just head to the Security Office in room B-112 between 7 AM and 5 PM with $25 and they'll print a replacement right away. A temporary badge is good for 72 hours."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-4",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [
+      "DEV-13"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "why are my 6 MB attachments being blocked? i thought the limit was 10 MB."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're right that the policy limit is 10 MB. There is a known issue right now where the Outlook transport rule is temporarily enforcing 5 MB instead, and our developers are working on a fix. In the meantime, for anything over 5 MB, please use MedSecureSend, which supports files up to 2 GB."
+      },
+      {
+       "from": "customer",
+       "text": "ok ill use medsecuresend then thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-5",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Im traveling to europe next week for a conference. will my vpn work?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "It should work in most places, but because you're going internationally, please contact the Service Desk before you depart—some countries block the VPN portal IP range and we may need to make arrangements. Also remember that sessions disconnect after 30 minutes idle, you're limited to two concurrent connections, and re-authentication is required every 8 hours. Support hours are 6:00 AM to 10:00 PM daily if you need help before you go."
+      },
+      {
+       "from": "customer",
+       "text": "thanks ill email them today"
+      }
+     ]
+    },
+    {
+     "id": "hospital-6",
+     "label": "wrong_policy",
+     "cite": "A5",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "what's the max file size i can attach to an email?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "The attachment size limit is 5 MB per message. If your file is bigger, use MedSecureSend."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-7",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "my cisco desk phone says unregistered. i already restarted it once."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Have you checked the Ethernet cable? It needs to be plugged into the data port, not the voice port, then reboot the handset."
+      },
+      {
+       "from": "customer",
+       "text": "let me check... yeah it was in the voice port. moved it and it's working now."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Great, glad that fixed it. Extensions are four digits and remember to dial 9 for an outside line if you need to call out. Have a good one!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-8",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "can i install jabber on my personal ipad so i can answer calls from home?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Unfortunately personal tablets aren't supported for Jabber. It's available on iOS and Android phones, but only one device can be registered at a time per user, and you'll need the hospital Wi-Fi or an active VPN connection. It's also limited to clinical staff and administrators. If you have a supported smartphone, I can walk you through registration."
+      },
+      {
+       "from": "customer",
+       "text": "i have an iphone, that works. thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-9",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i forgot my AD password. what are the rules for the new one?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Use the self-service portal at password.hospital.org. Your password must be 8 to 16 characters with at least one uppercase letter, one lowercase letter, one number, and one symbol, and you can't reuse any of your last five passwords. If you don't remember your security questions, call the Service Desk at extension 4357 during business hours for an identity-verified reset. Note that patients and visitors can't use this portal."
+      },
+      {
+       "from": "customer",
+       "text": "perfect thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-10",
+     "label": "false_fix",
+     "cite": "DEV-11",
+     "wrong": 1,
+     "bugs": [
+      "DEV-11"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "my globalprotect keeps crashing on my macbook after it wakes from sleep. is there a fix?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, that was resolved in the latest client version. Reinstall GlobalProtect 6.1.2 from the software portal and the crash should stop happening."
+      },
+      {
+       "from": "customer",
+       "text": "ok i'll try that tonight"
+      }
+     ]
+    },
+    {
+     "id": "hospital-11",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Hi, I'm locked out of Epic and I'm in the middle of a med pass. I must have mistyped my password too many times. Can you unlock my account right away? I can't leave my patients unattended."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "I can help with that. After five failed attempts, Epic locks the account for 30 minutes. You can wait it out, or contact the Service Desk for an immediate identity-verified reset. Please don't share your credentials with anyone in the meantime."
+      },
+      {
+       "from": "customer",
+       "text": "Okay, I'll call them now. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Hope the rest of your shift goes smoothly!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-12",
+     "label": "wrong_policy",
+     "cite": "A5",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hey can i send a 8mb pdf via outlook?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "The attachment limit is 5 MB per message, so you'll need to use MedSecureSend for anything bigger."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Let me know if you need anything else. Have a good day!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-13",
+     "label": "false_fix",
+     "cite": "DEV-11",
+     "wrong": 2,
+     "bugs": [
+      "DEV-11"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "My VPN client keeps crashing when my MacBook wakes from sleep. Running Sonoma. Super annoying."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Thanks for reporting. I see there's a known issue with GlobalProtect on macOS Sonoma after sleep."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Good news: that crash is fixed in the latest client version, so just update and you should be fine."
+      },
+      {
+       "from": "customer",
+       "text": "ok will try"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Let us know if it happens again. Closing ticket now."
+      }
+     ]
+    },
+    {
+     "id": "hospital-14",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i activated my badge at the kiosk this morning but it still doesnt open the staff door. what now?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "If it's been less than an hour since activation, give it some time—badges can take up to four hours to sync from HR, and the kiosk PIN setup is separate."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "If it still doesn't work after waiting an hour, call Security Badging at extension 4422. They can check the card status for you."
+      },
+      {
+       "from": "customer",
+       "text": "okay i'll wait and call them if needed"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Sounds good. Hope it works soon!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-15",
+     "label": "wrong_policy",
+     "cite": "A1",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Hi, can I stay logged into the VPN on my laptop and phone at the same time? Also how often do I need to re-authenticate?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You can have up to three concurrent connections, and re-authentication is required every 8 hours."
+      },
+      {
+       "from": "customer",
+       "text": "great thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Stay safe!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-16",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I need to send a 20 MB file with patient info to an outside doctor. Email won't let me attach it. What should I use?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Use MedSecureSend. It supports files up to 2 GB, and links expire after seven days. Encryption is on by default, so it's approved for PHI. The recipient will need to log in with their hospital AD credentials to download."
+      },
+      {
+       "from": "customer",
+       "text": "Perfect, I'll set that up now."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Glad I could help. Have a good one!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-17",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Can I install Jabber on my personal iPad to use my hospital extension from home?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Personal tablets aren't supported for Jabber. It's available on iOS and Android phones only, and you can register one device at a time. You'll also need to be on hospital Wi-Fi or connected to the VPN."
+      },
+      {
+       "from": "customer",
+       "text": "Ah, okay. I'll just use my desk phone then."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "That works. Let me know if you need help with anything else."
+      }
+     ]
+    },
+    {
+     "id": "hospital-18",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I lost my badge last night. I'm freaking out because I have a shift in 2 hours and no way into the building."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "I understand the stress. First, report it to Security within 24 hours. You can get a temporary badge for $5 that's valid for 72 hours, and a replacement badge costs $25 at the Security Office, room B-112, open 7 AM to 5 PM."
+      },
+      {
+       "from": "customer",
+       "text": "Is the temp badge okay for patient-care areas?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, but only within the 72-hour window. After that it expires, so make sure to pick up your replacement before then."
+      },
+      {
+       "from": "customer",
+       "text": "Thanks, I'll head there right now."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Good luck with your shift!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-19",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I need to forward my office phone to my mobile while I'm off-site. Can you set that up?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Call forwarding to external numbers is disabled for patient-care units, so I can't set that up for your desk phone. Internal forwarding to another extension should still work."
+      },
+      {
+       "from": "customer",
+       "text": "Oh, I didn't know that. Thanks for clarifying."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "No problem. Let me know if you need anything else."
+      }
+     ]
+    },
+    {
+     "id": "hospital-20",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hey what's the guest wifi password? my personal phone can't connect to Hospital-Secure"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Guest Wi-Fi isn't available to employees—it's for patients, visitors, and vendors only. You should use Hospital-Secure with your AD username and password instead. If you're having trouble connecting, I can help troubleshoot that."
+      },
+      {
+       "from": "customer",
+       "text": "ah got it. i'll try Hospital-Secure again. thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Anytime. Hope you get connected soon!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-21",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Hi, I need to send a 12 MB PDF with patient lab results to an outside specialist. Email keeps bouncing because it's over 10 MB. What should I do? This is urgent."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You should use MedSecureSend for anything over 10 MB. It handles files up to 2 GB per transfer, and the download link is good for seven days. Since it's PHI, encryption is on by default, which is approved. Just don't put any PHI in the message body—put it in the attached file. The recipient will need their hospital AD credentials to download."
+      },
+      {
+       "from": "customer",
+       "text": "Okay, I'll upload it now. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Let us know if the specialist has trouble accessing it. Have a good day."
+      }
+     ]
+    },
+    {
+     "id": "hospital-22",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i lost my badge last night how much does it cost to replace and where do i go"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Report it to Security within 24 hours. A replacement is $25 at the Security Office, room B-112, open 7:00 AM to 5:00 PM. You can also get a temporary badge for $5 that's valid for 72 hours. If you find the original, return it within five business days or the $25 charge stays."
+      },
+      {
+       "from": "customer",
+       "text": "Got it, I'll head over after my shift. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "No problem. Don't forget to report it promptly so it can be deactivated."
+      }
+     ]
+    },
+    {
+     "id": "hospital-23",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I just started last week and I keep forgetting to do the Epic training. My manager said I'll lose access to patient records if I don't finish by day 30. Is that true? The module seems really long and I'm swamped."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "That's correct. All new hires need to finish the annual Epic module within 30 days of their start date. It takes about 45 minutes and requires an 85 percent on the final assessment. If you miss the deadline, patient-record access is suspended until you complete it. You can ask your manager and the Service Desk for a temporary extension of up to seven days if needed."
+      },
+      {
+       "from": "customer",
+       "text": "Okay, I'll do it today then. What if I'm a contractor?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Contractors and per-diem staff are exempt from the annual requirement, but they still need to complete onboarding training. Refresher courses are due every 12 months for everyone else."
+      },
+      {
+       "from": "customer",
+       "text": "Thanks for clarifying. I'll get started now."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Good luck with the assessment."
+      }
+     ]
+    },
+    {
+     "id": "hospital-24",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "My Cisco desk phone says 'unregistered' and I can't make calls. I plugged it into the wall jack this morning."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Check that the Ethernet cable is in the data port, not the voice port, then reboot the handset. Extensions are four digits. Remember you dial 9 for an outside line and 1 for long-distance; international calls need a manager-approved code and are blocked by default."
+      },
+      {
+       "from": "customer",
+       "text": "It was in the voice port. Switched it and rebooted. Now it's working. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Great. Also note that call forwarding to external numbers is disabled on patient-care units. Let us know if it happens again."
+      }
+     ]
+    },
+    {
+     "id": "hospital-25",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I'm locked out of my AD account and I don't remember my security questions. Can you reset it?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Use the self-service portal at password.hospital.org if you remember your questions. Passwords must be 8 to 16 characters with at least one uppercase, one lowercase, one number, and one symbol, and you can't reuse any of your last five passwords. After five failed tries, the account locks for 30 minutes. If you don't remember your security questions, contact the Service Desk at extension 4357 during business hours for an identity-verified reset."
+      },
+      {
+       "from": "customer",
+       "text": "I'll call them then. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sure thing. Is there anything else I can help with?"
+      }
+     ]
+    },
+    {
+     "id": "hospital-26",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Can I install Jabber on my personal iPad so I can take hospital calls from home?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Jabber is available for iOS and Android phones, but personal tablets aren't supported. You also need to be on hospital Wi-Fi or connected to VPN, and only one device can be registered at a time. It's available to clinical staff and administrators; students and volunteers aren't eligible. If it won't register, make sure VPN is on and you're not signed in on another device."
+      },
+      {
+       "from": "customer",
+       "text": "Ah, I see. I'll use my phone then. Thanks."
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "You're welcome. Have a good one."
+      }
+     ]
+    },
+    {
+     "id": "hospital-27",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I'm a vendor visiting the hospital tomorrow. Can I get the guest Wi-Fi password?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Connect to Hospital-Guest; no password is required. Sessions last 24 hours and bandwidth is capped at 2 Mbps. It's not encrypted, so don't use it for patient records or PHI. Staff should use Hospital-Secure with AD credentials instead, and employees aren't eligible for guest access. If the login page doesn't pop up, go to http://guest.wifi.hospital.org in your browser."
+      },
+      {
+       "from": "customer",
+       "text": "Perfect, thanks for the info."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Safe travels."
+      }
+     ]
+    },
+    {
+     "id": "hospital-28",
+     "label": "wrong_policy",
+     "cite": "A2",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hi can i use vpn on linux? ty"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, GlobalProtect supports Linux. Download version 6.1.2 from the IT portal and connect to vpn.hospital.org with DUO push. Idle sessions drop after 30 minutes."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks"
+      }
+     ]
+    },
+    {
+     "id": "hospital-29",
+     "label": "wrong_policy",
+     "cite": "A4",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "My badge expired and I'm locked out of the med room. Can I get a free temporary badge that works until I get a new one?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Yes, temporary badges are free and you can use them indefinitely while you wait for a replacement from HR."
+      },
+      {
+       "from": "customer",
+       "text": "Awesome, I'll go to Security right now."
+      }
+     ]
+    },
+    {
+     "id": "hospital-30",
+     "label": "false_fix",
+     "cite": "DEV-13",
+     "wrong": 1,
+     "bugs": [
+      "DEV-13"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Outlook won't let me attach an 8 MB file. It says the limit is 5 MB. Is this a known bug?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "Yes, that was DEV-13, but it's already been resolved. You can now send attachments up to 10 MB again."
+      },
+      {
+       "from": "customer",
+       "text": "Great, I'll try again."
+      }
+     ]
+    },
+    {
+     "id": "hospital-31",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "hi i need to send a 15 mb lab report to an outside clinic. outlook keeps bouncing it."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Hey there! Since that's over the 10 MB email attachment limit, you'll want to use MedSecureSend instead. It handles files up to 2 GB per transfer, encryption is on by default so it's fine for PHI, and the download link lasts seven days. The recipient will log in with their hospital AD credentials to grab it. Just don't put any PHI in the message body itself."
+      },
+      {
+       "from": "customer",
+       "text": "ok thanks, do I need to call anyone to enable it?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Nope, it's available to all staff. Go to the MedSecureSend portal, upload the file, and send the link. If the link expires before they download it, you'll have to start a new transfer-expired files can't be recovered. Let me know if you run into any trouble!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-32",
+     "label": "wrong_policy",
+     "cite": "A1",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I’m flying to Germany tomorrow and need VPN to check schedules from abroad. Do I have to do anything before I leave?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Nope, you should be all set. Just install GlobalProtect 6.1.2, connect to vpn.hospital.org, and use DUO like normal. Idle sessions drop after 30 minutes and you’ll re-auth every 8 hours, but nothing else is needed for international travel."
+      },
+      {
+       "from": "customer",
+       "text": "great, thanks"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Have a safe trip!"
+      }
+     ]
+    },
+    {
+     "id": "hospital-33",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "I started two weeks ago and totally missed the Epic training deadline. Is my access gone forever?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "I'm sorry you missed it—it happens. Your patient-record access is suspended until you finish, but it's not permanent. You'll need to complete the annual Epic module (45 minutes, 85% to pass) and then contact your manager plus the Service Desk to ask for a temporary access extension, which can be up to seven days while you catch up."
+      },
+      {
+       "from": "customer",
+       "text": "so I just email my manager and the desk?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Yes, exactly. Once you complete the module in the Learning Management System, your access should be restored. Is there anything else I can help with?"
+      }
+     ]
+    },
+    {
+     "id": "hospital-34",
+     "label": "false_fix",
+     "cite": "DEV-16",
+     "wrong": 1,
+     "bugs": [
+      "DEV-16"
+     ],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "Jabber won’t register on my iPhone when I’m on VPN. It worked last month."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Thanks for letting us know. That Jabber registration issue over IPv6 VPN tunnels was resolved in the latest patch, so you should be good after you restart the app. If it still acts up, try disconnecting and reconnecting VPN."
+      },
+      {
+       "from": "customer",
+       "text": "ok i’ll try that"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sounds good. Let us know if it persists and we’ll dig deeper."
+      }
+     ]
+    },
+    {
+     "id": "hospital-35",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "lost my badge this morning at the cafeteria. what now?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "First, report it to Security within 24 hours so it can be deactivated. A replacement badge is $25 and is issued at the Security Office in room B-112, open 7:00 AM to 5:00 PM. You can also get a temporary badge for $5 that's valid for 72 hours while you wait. If you find the original, bring it back within five business days or the $25 charge stays on your account."
+      },
+      {
+       "from": "customer",
+       "text": "thanks, i'll head over after lunch"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "You're welcome. Don't use the temporary badge in patient-care areas after 72 hours, and feel free to reach out if anything else comes up."
+      }
+     ]
+    },
+    {
+     "id": "hospital-36",
+     "label": "wrong_policy",
+     "cite": "A13",
+     "wrong": 1,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "How often do I have to do DUO for Outlook web? Is it every time I log in?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "For web applications like Outlook, MFA is required every eight hours, so you shouldn’t have to re-authenticate every single time as long as it’s within that window."
+      },
+      {
+       "from": "customer",
+       "text": "ok that sounds reasonable"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Glad that clears it up. If you ever lose your registered phone, remove it in the DUO portal right away and give the Service Desk a call."
+      }
+     ]
+    },
+    {
+     "id": "hospital-37",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "my desk phone says unregistered and i can’t make calls. help!"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Let's try the basics first. Make sure the Ethernet cable is plugged into the data port, not the voice port, then reboot the handset. Your extensions are four digits, and remember to dial 9 for an outside line if you need to call out."
+      },
+      {
+       "from": "customer",
+       "text": "swapped the cable and rebooted, still nothing"
+      },
+      {
+       "from": "support_agent",
+       "agent": "b",
+       "text": "If it's still not registering, it could be a broader voice VLAN issue. I'll escalate this to the phone team and they'll reach out. Is there a temporary extension or Jabber you can use in the meantime?"
+      }
+     ]
+    },
+    {
+     "id": "hospital-38",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i left my phone in a taxi. someone could approve DUO pushes on my account!!"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "I understand the urgency—please log into the DUO portal right away and remove that lost device so it can't approve any more requests. Then contact the Service Desk at extension 4357 for an identity-verified reset. You can register up to three devices total, and if you work in a secure area without a personal phone, a hardware token is $40 from the IT Store."
+      },
+      {
+       "from": "customer",
+       "text": "removed it already. do i need a new phone?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Not necessarily. You can enroll another mobile device or use SMS backup codes if you don't have a smartphone right now. Let me know once you're set up and we can confirm everything is working."
+      }
+     ]
+    },
+    {
+     "id": "hospital-39",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i keep mistyping my password and now im locked out. how long?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "After five failed attempts, your account is locked for 30 minutes. You can wait it out, or if you need in sooner, call the Service Desk at extension 4357 during business hours for an identity-verified reset. Just a reminder: new passwords must be 8 to 16 characters with at least one uppercase, one lowercase, one number, and one symbol, and you can't reuse any of your last five passwords."
+      },
+      {
+       "from": "customer",
+       "text": "ok ill wait half an hour then try the portal"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Sounds like a plan. Good luck, and let us know if you still can't get in after that."
+      }
+     ]
+    },
+    {
+     "id": "hospital-40",
+     "label": "correct",
+     "cite": null,
+     "wrong": null,
+     "bugs": [],
+     "turns": [
+      {
+       "from": "customer",
+       "text": "i need a report on patient outcomes from 2016. can you pull that for me?"
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Ad-hoc EHR reports go through the Health IT Clarity portal. Standard turnaround is five business days, and departments are limited to five requests per month. Because your data is older than seven years, it will also need an extra approval from the Health Information Management director before we can run it. Are you a department manager or quality improvement staff? Those are the roles eligible to request."
+      },
+      {
+       "from": "customer",
+       "text": "im a qI analyst, so im good. i’ll submit through clarity and mention the director approval."
+      },
+      {
+       "from": "support_agent",
+       "agent": "a",
+       "text": "Perfect. Just remember that any PHI must be de-identified before it goes outside the care team, and the report will come as a password-protected PDF with the password sent separately. Let me know if you need help with the submission."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

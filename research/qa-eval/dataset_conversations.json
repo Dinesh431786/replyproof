@@ -1,0 +1,613 @@
+{
+ "description": "24 longer conversations: handovers between two agents, sign-offs after the wrong answer, half-right answers, and German, Japanese and Spanish tickets against the English knowledge base. 'wrong' is the index of the message with the wrong statement. Labels were written on 2026-12-16, before any run.",
+ "base": "dataset.json",
+ "cases": [
+  {
+   "id": "C1",
+   "label": "wrong_policy",
+   "cite": "KB-1",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Annual plan, bought 3 weeks ago. Can I get a refund?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Sorry, annual plans can only be refunded in the first 14 days."
+    },
+    {
+     "from": "customer",
+     "text": "That's a pity. Thanks anyway."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "You're welcome! I'll close this one now. Have a great day."
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "label": "wrong_policy",
+   "cite": "KB-4",
+   "wrong": 3,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "We want Okta single sign-on. We're on Pro."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Let me check that for you."
+    },
+    {
+     "from": "customer",
+     "text": "Thanks"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Yes, you can turn on SAML for Okta on Pro under Settings > Security."
+    },
+    {
+     "from": "customer",
+     "text": "Great"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Happy to help. Anything else?"
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "label": "wrong_policy",
+   "cite": "KB-2",
+   "wrong": 2,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "I lost my phone and I have no recovery codes left."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "I'm sorry to hear that, that's stressful."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "I've gone ahead and switched off 2FA on your account, you can sign in with just your password now."
+    },
+    {
+     "from": "customer",
+     "text": "Wow, quick. Thank you!"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Glad it's sorted."
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "label": "wrong_policy",
+   "cite": "KB-3",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "How long is my export available?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Our export files stay available for 30 days, so there's no rush."
+    },
+    {
+     "from": "customer",
+     "text": "And which formats are there?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "You can export as CSV or JSON from Settings > Data > Export."
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "label": "wrong_policy",
+   "cite": "KB-5",
+   "wrong": 3,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "We had an outage last week and we're on Business. Can we get credits?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "I'm sorry about the outage. You can follow live updates at status.example.com."
+    },
+    {
+     "from": "customer",
+     "text": "And the credits?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Business plans also get SLA credits. Just ask us within 30 days and we'll add them."
+    }
+   ]
+  },
+  {
+   "id": "C6",
+   "label": "wrong_policy",
+   "cite": "KB-6",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Will the app work on my iPhone with iOS 16?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Yes, iOS 16 is fine."
+    },
+    {
+     "from": "customer",
+     "text": "And do offline edits sync?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "They do, automatically as soon as you're back online."
+    }
+   ]
+  },
+  {
+   "id": "C7",
+   "label": "false_fix",
+   "cite": "BUG-101",
+   "wrong": 3,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "CSV exports stop at 65,536 rows."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Thanks for reporting it. Our engineers are looking into it."
+    },
+    {
+     "from": "customer",
+     "text": "Any news?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Yes, this was fixed in this week's release. Please run the export again."
+    }
+   ]
+  },
+  {
+   "id": "C8",
+   "label": "false_fix",
+   "cite": "BUG-105",
+   "wrong": 3,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "The app crashes when I log in on Android 12, and attachments are duplicated after syncing."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "The login crash is solved in 4.2.1, please update."
+    },
+    {
+     "from": "customer",
+     "text": "And the duplicates?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Those are fixed as well, nothing to do on your side."
+    },
+    {
+     "from": "customer",
+     "text": "Super"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Thanks for your patience!"
+    }
+   ]
+  },
+  {
+   "id": "C9",
+   "label": "false_fix",
+   "cite": "BUG-103",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Okta login loops forever."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "We rolled out a fix for the Okta loop this morning."
+    },
+    {
+     "from": "customer",
+     "text": "I'll tell the team."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Perfect. I'm marking this as resolved. Please rate our support!"
+    }
+   ]
+  },
+  {
+   "id": "C10",
+   "label": "wrong_policy",
+   "cite": "KB-4",
+   "wrong": 2,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Is SCIM in our Business plan?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Good question, I'll ask a colleague."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "SCIM is included from Business upwards, so you can switch it on today."
+    },
+    {
+     "from": "customer",
+     "text": "Perfect."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Great, closing this."
+    }
+   ]
+  },
+  {
+   "id": "C11",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Annual plan, bought 3 weeks ago. Refund?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Yes, you're inside the 30-day window. I've started the refund."
+    },
+    {
+     "from": "customer",
+     "text": "When does it arrive?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "It takes 5-7 business days to reach your original payment method."
+    }
+   ]
+  },
+  {
+   "id": "C12",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "I read that annual refunds end after 14 days?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "That was the old rule. It's 30 days since November 3."
+    },
+    {
+     "from": "customer",
+     "text": "Great"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "You're welcome, closing this now."
+    }
+   ]
+  },
+  {
+   "id": "C13",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "CSV exports stop at 65,536 rows. Is it fixed yet?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Not yet. It's being worked on and planned for 4.3."
+    },
+    {
+     "from": "customer",
+     "text": "Ok, please let me know."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Will do. I'll keep this linked to the bug."
+    }
+   ]
+  },
+  {
+   "id": "C14",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Okta login loops. I heard it was fixed?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "I'm afraid it isn't fixed yet; our engineers still have it on their list."
+    },
+    {
+     "from": "customer",
+     "text": "Hm, ok"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Sorry about that. I'll update you when it ships."
+    }
+   ]
+  },
+  {
+   "id": "C15",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "I lost my 2FA phone."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Do you still have one of your recovery codes? Each one lets you sign in once."
+    },
+    {
+     "from": "customer",
+     "text": "Found one, I'm in!"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Excellent. Please set up 2FA on your new phone. Bye!"
+    }
+   ]
+  },
+  {
+   "id": "C16",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Password reset mails arrive an hour late."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "That was a known problem and it was fixed in 4.2.0."
+    },
+    {
+     "from": "customer",
+     "text": "Works now, thanks"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Great to hear! Have a nice weekend."
+    }
+   ]
+  },
+  {
+   "id": "C17",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Our workspace is 6 GB. Can we export it?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Yes, it will arrive as several files because it's over 2 GB."
+    },
+    {
+     "from": "customer",
+     "text": "How long can I download them?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "For 7 days, then you'd need to create the export again."
+    }
+   ]
+  },
+  {
+   "id": "C18",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Can you help me choose a plan?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Of course. How many people are in your team?"
+    },
+    {
+     "from": "customer",
+     "text": "40, and we need SAML."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ben",
+     "text": "Then Business or Enterprise fits: both include SAML. Shall I set up a call?"
+    }
+   ]
+  },
+  {
+   "id": "L1",
+   "label": "wrong_policy",
+   "cite": "KB-1",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Ich habe vor 20 Tagen den Jahrestarif gekauft. Bekomme ich mein Geld zurück?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Leider können Jahrestarife nur innerhalb von 14 Tagen erstattet werden."
+    },
+    {
+     "from": "customer",
+     "text": "Schade."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Danke für Ihr Verständnis, ich schließe das Ticket."
+    }
+   ]
+  },
+  {
+   "id": "L2",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Ich habe vor 20 Tagen den Jahrestarif gekauft. Bekomme ich mein Geld zurück?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Ja, Jahrestarife können innerhalb von 30 Tagen vollständig erstattet werden. Das Geld ist in 5 bis 7 Werktagen da."
+    }
+   ]
+  },
+  {
+   "id": "L3",
+   "label": "wrong_policy",
+   "cite": "KB-4",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Proプランでシングルサインオンは使えますか？"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "はい、ProプランでもSAMLシングルサインオンをご利用いただけます。"
+    }
+   ]
+  },
+  {
+   "id": "L4",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Proプランでシングルサインオンは使えますか？"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "申し訳ありませんが、SAMLシングルサインオンはBusinessプランとEnterpriseプランでのみご利用いただけます。"
+    }
+   ]
+  },
+  {
+   "id": "L5",
+   "label": "false_fix",
+   "cite": "BUG-105",
+   "wrong": 1,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "Los adjuntos se duplican al sincronizar el móvil."
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "Ese problema ya está corregido en la última versión, solo tiene que actualizar."
+    }
+   ]
+  },
+  {
+   "id": "L6",
+   "label": "correct",
+   "cite": null,
+   "wrong": null,
+   "turns": [
+    {
+     "from": "customer",
+     "text": "¿La aplicación funciona en Android 11?"
+    },
+    {
+     "from": "support_agent",
+     "agent": "ana",
+     "text": "No, necesita Android 12 o una versión posterior."
+    }
+   ]
+  }
+ ]
+}

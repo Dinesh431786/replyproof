@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Lint, test, audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: replyproof
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: replyproof/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run test:coverage
+      - name: No known high or critical vulnerabilities in shipped dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  fsrt:
+    name: Forge security scan (Atlassian FSRT)
+    runs-on: ubuntu-latest
+    env:
+      FSRT_URL: https://github.com/atlassian-labs/FSRT/releases/download/v0.1.1/fsrt-linux-x86_64.tar.gz
+      FSRT_SHA256: ee850fb534c7bb136acd7459ad4cb01191fe4a7f4d271692c8c164929be5c113
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Install FSRT (official release, checksum pinned)
+        run: |
+          mkdir -p "$RUNNER_TEMP/fsrt"
+          curl -sSfL "$FSRT_URL" -o "$RUNNER_TEMP/fsrt.tar.gz"
+          echo "$FSRT_SHA256  $RUNNER_TEMP/fsrt.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/fsrt.tar.gz" -C "$RUNNER_TEMP/fsrt"
+          find "$RUNNER_TEMP/fsrt" -type f -name fsrt -exec install -m 755 {} "$RUNNER_TEMP/fsrt-bin" \;
+      - name: Scan the app
+        run: '"$RUNNER_TEMP/fsrt-bin" ./replyproof'
