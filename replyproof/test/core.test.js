@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { redact } from '../src/core/redact.js';
 import { buildState, MAX_TURNS_TAIL, MAX_TURN_CHARS } from '../src/core/state.js';
-import { snapQuestions } from '../src/core/questions.js';
+import { proofQuestions, snapQuestions } from '../src/core/questions.js';
 import { decideOutcome, pickCitation } from '../src/core/decide.js';
 
 // Same 8 cases validated in research/qa-eval/run_eval.py
@@ -11,6 +11,8 @@ test('redact: removes personal data and secrets, keeps facts', () => {
     ['Email me at jane.doe+billing@acme.co.uk please', 'Email me at [EMAIL] please'],
     ['My card 4111 1111 1111 1111 was charged twice', 'My card [CARD] was charged twice'],
     ['Call +1 (415) 555-0134 tomorrow', 'Call [PHONE] tomorrow'],
+    ['Call 415.555.0134 or +1.415.555.0134', 'Call [PHONE] or [PHONE]'],
+    ['Versions 4.2.1, 10.15.7 and 2026.12.1 are fine', 'Versions 4.2.1, 10.15.7 and 2026.12.1 are fine'],
     ['Our server 10.24.8.199 returns 502', 'Our server [IP] returns 502'],
     ['I pasted my token sk-live_9f8e7d6c5b4a3f2e1d0c by mistake', 'I pasted my token [SECRET] by mistake'],
     ['Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.abcdefghijklmnop', 'Authorization: [SECRET]'],
@@ -51,9 +53,18 @@ test('snapQuestions: core questions and citation options; which sentence only wh
   assert.equal(q.cited_article.type, 'choice');
   assert.deepEqual(Object.keys(q.cited_article.criteria), ['KB-1', 'none']);
   assert.deepEqual(Object.keys(q.cited_bug.criteria), ['BUG-103', 'none']);
+  assert.equal(q.confirmed_by, undefined); // asked together, it made the AI overlook mistakes
+  assert.deepEqual(Object.keys(proofQuestions({ kbPages, bugs }).confirmed_by.criteria), ['KB-1', 'BUG-103', 'none']);
+  assert.deepEqual(Object.keys(proofQuestions({ kbPages, bugs, statements: [{ id: 'm2.1', text: 'a' }, { id: 'm2.2', text: 'b' }] }).unproven_statement.criteria), ['m2.1', 'm2.2', 'none']);
   assert.equal(q.cited_statement, undefined);
   assert.deepEqual(Object.keys(snapQuestions({ kbPages, bugs, statements: [{ id: 'm2.1', text: 'a' }, { id: 'm4.1', text: 'b' }] }).cited_statement.criteria), ['m2.1', 'm4.1', 'none']);
   assert.deepEqual(snapQuestions({ statements: [{ id: 'm2.1', text: 'a' }, { id: 'm4.1', text: 'b' }] }), {});
+});
+
+// Found in the review: the answer options carried the bug's title as it is.
+test('questions: personal data in a bug title never leaves, in any answer option', () => {
+  const named = [{ key: 'ENG-1', summary: 'Login fails for jane.doe@acme.com' }];
+  for (const q of [snapQuestions({ kbPages, bugs: named }), proofQuestions({ kbPages, bugs: named })]) assert.doesNotMatch(JSON.stringify(q), /jane\.doe/);
 });
 
 test('decideOutcome: thresholds 0.80 / 0.20 by default', () => {

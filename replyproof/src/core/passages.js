@@ -54,5 +54,7 @@ export function closestSentences(text, about, maxChars) {
   const terms = termsOf(about);
   const score = (s) => [...termsOf(s)].filter((w) => terms.has(w)).length;
   const best = Math.max(0, ...sentences.map(score));
-  return pickPassages(best ? sentences.filter((s) => score(s) >= best * 0.75) : sentences, about, maxChars).join(' ');
+  // No word in common, as with a reply in another language: a short text is shown whole, a guess is not a quote.
+  if (!best) return String(text ?? '').length <= maxChars ? sentences.join(' ') : '';
+  return pickPassages(sentences.filter((s) => score(s) >= best * 0.75), about, maxChars).join(' ');
 }

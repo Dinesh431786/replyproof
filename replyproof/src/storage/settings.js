@@ -4,7 +4,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   flagAt: 0.8,
   reviewAt: 0.2,
   externalAi: true,      // false -> no egress, tickets go to manual review
-  dailyCap: 500,         // Snap calls per install per day
+  dailyCap: 500,         // replies checked by AI per day
   qaLeads: [],           // account IDs allowed to see every coaching card
   retentionDays: 365,    // QA results older than this are deleted by the daily job
 });

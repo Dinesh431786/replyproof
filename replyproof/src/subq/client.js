@@ -5,6 +5,8 @@ const RETRYABLE = new Set([429, 500, 502, 503, 504, 529]);
 /** A grading call normally takes a few seconds; after this long it is treated as an outage. */
 export const TIMEOUT_MS = 45000;
 const MAX_WAIT_MS = 30000;
+/** An answer takes one to a few seconds; with less time than this, asking is pointless. */
+const MIN_TIME_MS = 1000;
 
 export class SubqError extends Error {
   /** @param {string} message @param {number} status */
@@ -48,15 +50,18 @@ const waitMs = (res, attempt) => {
 };
 
 /**
- * @param {{state:object, questions:object, apiKey:string, fetchImpl?:Function, sleep?:(ms:number)=>Promise<void>, maxAttempts?:number, timeoutMs?:number}} args
+ * @param {{state:object, questions:object, apiKey:string, fetchImpl?:Function, sleep?:(ms:number)=>Promise<void>, maxAttempts?:number, timeoutMs?:number, deadline?:number}} args
+ *   deadline: a time (ms) after which no attempt may run, for several requests that share one time limit
  * @returns {Promise<{answers:object, usage:{input_tokens?:number, output_tokens?:number}}>}
  */
-export async function gradeWithSnap({ state, questions, apiKey, fetchImpl = globalThis.fetch, sleep = defaultSleep, maxAttempts = 5, timeoutMs = TIMEOUT_MS }) {
+export async function gradeWithSnap({ state, questions, apiKey, fetchImpl = globalThis.fetch, sleep = defaultSleep, maxAttempts = 5, timeoutMs = TIMEOUT_MS, deadline = Infinity }) {
   if (!apiKey) throw new SubqError('SubQ API key is not configured', 0);
   const body = JSON.stringify({ model: SNAP_MODEL, state, questions });
   let lastStatus = 0;
   for (let attempt = 0; attempt < maxAttempts; attempt++) {
-    const res = await fetchWithin(timeoutMs, fetchImpl, SNAP_URL, {
+    const left = deadline - Date.now();
+    if (left < MIN_TIME_MS) throw new SubqError('No time left for SubQ', lastStatus);
+    const res = await fetchWithin(Math.min(timeoutMs, left), fetchImpl, SNAP_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
       body,

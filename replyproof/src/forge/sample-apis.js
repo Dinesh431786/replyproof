@@ -3,6 +3,7 @@ import { jiraGet, jiraSend, confluenceGet, confluenceSend } from './platform.js'
 import { SAMPLE_PREFIX } from '../sample/sample-data.js';
 import { chooseTransition } from '../jira/workflow.js';
 import { issueTypeIdFor } from '../jira/issue-types.js';
+import { onceVisible } from '../core/retry.js';
 
 async function ok(r, what) {
   if (!r.ok) {
@@ -47,25 +48,9 @@ export function createSampleApis(target) {
 
     /** Saves version 2 of a page the app has just created. */
     async updatePage({ id, title, html, message }) {
-      await ok(await confluenceSend('PUT', `/wiki/api/v2/pages/${encodeURIComponent(id)}`, {
+      await ok(await onceVisible(() => confluenceSend('PUT', `/wiki/api/v2/pages/${encodeURIComponent(id)}`, {
         id, status: 'current', title, body: { representation: 'storage', value: html }, version: { number: 2, message },
-      }), `Update page ${title}`);
-    },
-
-    /** Polls the same search the grader uses until it finds every new page (or gives up after 2 minutes). */
-    async waitUntilSearchable(ids, { timeoutMs = 120000, everyMs = 3000 } = {}) {
-      const cql = `type=page AND space="${target.spaceKey}" AND text ~ "Sample"`;
-      const deadline = Date.now() + timeoutMs;
-      while (Date.now() < deadline) {
-        const r = await confluenceGet(`/wiki/rest/api/content/search?cql=${encodeURIComponent(cql)}&limit=100`);
-        if (r.ok) {
-          const found = new Set(((await r.json()).results ?? []).map((p) => String(p.id)));
-          if (ids.every((id) => found.has(String(id)))) return true;
-        }
-        await new Promise((resolve) => { setTimeout(resolve, everyMs); });
-      }
-      console.warn('[replyproof] sample articles not searchable after 2 minutes; continuing');
-      return false;
+      })), `Update page ${title}`);
     },
 
     async createIssue({ projectKey, summary, description, kind }) {
@@ -76,13 +61,13 @@ export function createSampleApis(target) {
     },
 
     async addComment(key, { body }) {
-      const d = await ok(await jiraSend('POST', `/rest/api/2/issue/${encodeURIComponent(key)}/comment`, { body }), `Comment on ${key}`);
+      const d = await ok(await onceVisible(() => jiraSend('POST', `/rest/api/2/issue/${encodeURIComponent(key)}/comment`, { body })), `Comment on ${key}`);
       return { id: String(d.id) };
     },
 
     async linkIssues(a, b) {
       if (!a || !b) return;
-      await ok(await jiraSend('POST', '/rest/api/2/issueLink', { type: { name: 'Relates' }, inwardIssue: { key: a }, outwardIssue: { key: b } }), `Link ${a} to ${b}`);
+      await ok(await onceVisible(() => jiraSend('POST', '/rest/api/2/issueLink', { type: { name: 'Relates' }, inwardIssue: { key: a }, outwardIssue: { key: b } })), `Link ${a} to ${b}`);
     },
 
     /**
@@ -92,17 +77,17 @@ export function createSampleApis(target) {
     async moveToStatus(key, category) {
       const visited = new Set();
       for (let hop = 0; hop < 5; hop++) {
-        const issue = await ok(await jiraGet(`/rest/api/2/issue/${encodeURIComponent(key)}?fields=status`), `Read status of ${key}`);
+        const issue = await ok(await onceVisible(() => jiraGet(`/rest/api/2/issue/${encodeURIComponent(key)}?fields=status`)), `Read status of ${key}`);
         const status = issue.fields?.status;
         if (status?.statusCategory?.key === category) return;
         visited.add(status?.name);
-        const t = await ok(await jiraGet(`/rest/api/2/issue/${encodeURIComponent(key)}/transitions?expand=transitions.fields`), `Read transitions for ${key}`);
+        const t = await ok(await onceVisible(() => jiraGet(`/rest/api/2/issue/${encodeURIComponent(key)}/transitions?expand=transitions.fields`)), `Read transitions for ${key}`);
         const tr = chooseTransition(t.transitions, category, visited);
         if (!tr) return;
         const body = { transition: { id: tr.id } };
         const resolution = tr.fields?.resolution;
         if (resolution) body.fields = { resolution: { name: resolution.allowedValues?.find((v) => /done|fixed|resolved/i.test(v.name))?.name ?? resolution.allowedValues?.[0]?.name ?? 'Done' } };
-        await ok(await jiraSend('POST', `/rest/api/2/issue/${encodeURIComponent(key)}/transitions`, body), `Transition ${key}`);
+        await ok(await onceVisible(() => jiraSend('POST', `/rest/api/2/issue/${encodeURIComponent(key)}/transitions`, body)), `Transition ${key}`);
       }
     },
 

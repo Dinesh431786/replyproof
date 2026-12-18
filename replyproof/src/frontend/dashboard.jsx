@@ -3,13 +3,13 @@ import ForgeReconciler, {
   Box, DonutChart, DynamicTable, Heading, HorizontalBarChart, Inline, Link, Lozenge, SectionMessage, Select, Spinner, Stack, Strong, Text, useProductContext,
 } from '@forge/react';
 import { invoke, realtime } from '@forge/bridge';
-import { notCheckedText } from '../core/outcomes.js';
+import { notCheckedText, outcomeOf } from '../core/outcomes.js';
 
 // A burst of grades (a backfill, a busy hour) becomes one reload every few seconds, not one per ticket.
 const RELOAD_AFTER_MS = 4000;
 
 const Stat = ({ label, value, color = 'color.background.neutral' }) => (
-  <Box padding="space.200" backgroundColor={color} xcss={{ width: '25%' }}>
+  <Box padding="space.200" backgroundColor={color} xcss={{ width: '20%' }}>
     <Stack space="space.050">
       <Heading as="h2">{String(value ?? 0)}</Heading>
       <Text>{label}</Text>
@@ -17,10 +17,16 @@ const Stat = ({ label, value, color = 'color.background.neutral' }) => (
   </Box>
 );
 
-const VERDICTS = [['flag', 'Needs coaching', '#E2483D'], ['review', 'Needs a QA look', '#FCA700'], ['pass', 'Looked right', '#22A06B']];
+const VERDICTS = [['flag', 'flag', '#E2483D'], ['review', 'review', '#FCA700'], ['noEvidence', 'no_evidence', '#8590A2'], ['pass', 'pass', '#22A06B']]
+  .map(([count, outcome, color]) => [count, outcomeOf(outcome).label, color]);
 const PALETTE = VERDICTS.map(([, key, value]) => ({ key, value }));
 // What a finding asks the team to do; unrelated mistakes are private coaching and need no task.
 const FINDING_LOOK = { changed: 'inprogress', disputed: 'moved' };
+
+/** Until someone checks a draft, the tile says how its number comes about. */
+const stoppedLabel = (drafts) => (drafts?.checked
+  ? `wrong replies stopped before sending (${drafts.checked} drafts checked)`
+  : 'wrong replies stopped before sending: check a draft on an open ticket');
 
 const when = (iso) => (iso ? iso.replace('T', ' ').slice(0, 16) : '');
 const ticketRows = (items) => items.map((x) => ({
@@ -31,7 +37,8 @@ const ticketRows = (items) => items.map((x) => ({
     { key: 't', content: when(x.gradedAt) },
   ],
 }));
-const ticketHead = { cells: [{ key: 'k', content: 'Ticket', width: 14 }, { key: 'h', content: 'Finding', width: 64 }, { key: 't', content: 'Graded (UTC)', width: 22 }] };
+const headFor = (finding) => ({ cells: [{ key: 'k', content: 'Ticket', width: 14 }, { key: 'h', content: finding, width: 64 }, { key: 't', content: 'Graded (UTC)', width: 22 }] });
+const ticketHead = headFor('Finding');
 
 const App = () => {
   const context = useProductContext();
@@ -67,6 +74,7 @@ const App = () => {
   }, [load, shown]);
 
   if (!d) return <Spinner label="Loading QA dashboard" />;
+  if (d.unlicensed) return <SectionMessage appearance="warning"><Text>{d.error}</Text></SectionMessage>;
   if (d.error) return <SectionMessage appearance="error"><Text>ReplyProof could not load the dashboard.</Text></SectionMessage>;
   if (d.empty) return <SectionMessage appearance="information"><Text>No service project is configured yet. An admin can set one up (or create a sample desk) in Apps → ReplyProof settings.</Text></SectionMessage>;
   if (d.notConfigured) return <SectionMessage appearance="information"><Text>ReplyProof does not check {d.projectKey} yet. A Jira admin can add it under Apps → ReplyProof settings.</Text></SectionMessage>;
@@ -97,9 +105,10 @@ const App = () => {
       </Inline>
       <Inline space="space.150" alignBlock="stretch">
         <Stat label="resolved tickets checked" value={c.graded} />
-        <Stat label="replies need coaching" value={c.flag} color="color.background.accent.red.subtlest" />
-        <Stat label="need a QA look" value={c.review} color="color.background.warning" />
-        <Stat label={d.drafts?.checked ? `wrong replies stopped before sending (${d.drafts.checked} drafts checked)` : 'wrong replies stopped before sending'} value={d.drafts?.caught ?? 0} color="color.background.accent.green.subtlest" />
+        <Stat label="proven: a source backs every fact" value={c.pass} color="color.background.accent.green.subtlest" />
+        <Stat label="need coaching" value={c.flag} color="color.background.accent.red.subtlest" />
+        <Stat label="no proof found" value={c.noEvidence} color="color.background.accent.gray.subtlest" />
+        <Stat label={stoppedLabel(d.drafts)} value={d.drafts?.caught ?? 0} color="color.background.accent.blue.subtlest" />
       </Inline>
       {unchecked ? <Text>{unchecked}</Text> : null}
       <Text>
@@ -147,6 +156,13 @@ const App = () => {
         <Stack space="space.100">
           <Heading as="h3">Needs a QA look</Heading>
           <DynamicTable head={ticketHead} rows={ticketRows(d.reviewQueue)} />
+        </Stack>
+      ) : null}
+      {d.knowledgeGaps.length ? (
+        <Stack space="space.100">
+          <Heading as="h3">Told to customers, but written nowhere</Heading>
+          <Text>No article or linked bug says these sentences. Correct them, or write the missing article.</Text>
+          <DynamicTable head={headFor('What the customer was told')} rows={ticketRows(d.knowledgeGaps)} />
         </Stack>
       ) : null}
       <Text>Coaching cards are private to each agent and QA leads. There is no agent ranking.</Text>

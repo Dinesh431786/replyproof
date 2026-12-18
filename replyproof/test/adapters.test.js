@@ -170,8 +170,80 @@ test('searchKb: falls back to any-term search when the all-terms search finds fe
     return res({ results: any ? [page('1'), page('2'), page('3')] : [page('1')], _links: { base: 'https://s/wiki' } });
   };
   const pages = await searchKb({ spaces: ['KB'], text: 'refund annual plan' }, conf);
-  assert.equal(calls.length, 2);
+  assert.equal(calls.filter((c) => c.includes('cql=')).length, 2);
   assert.deepEqual(pages.map((p) => p.id), ['1', '2', '3']);
+});
+
+// Found live: Confluence's search did not know new articles for over five minutes, so wrong replies passed.
+test('searchKb: an article changed today is read directly, before the search index knows it, and its new text wins', async () => {
+  const NOW = new Date('2026-12-16T16:00:00Z');
+  const found = (id, text) => ({ id, title: `P${id}`, body: { storage: { value: `<p>${text}</p>` } }, version: { when: '2026-11-03T00:00:00Z' }, _links: { webui: `/p/${id}` } });
+  const changed = (id, title, text, at) => ({ id, title, version: { createdAt: at }, body: { storage: { value: `<p>${text}</p>` } }, _links: { webui: `/spaces/KB/pages/${id}` } });
+  const conf = router([
+    ['/wiki/rest/api/content/search', { results: [found('1', 'old refund text'), found('2', 'x'), found('3', 'y')], _links: { base: 'https://s/wiki' } }],
+    ['/wiki/api/v2/spaces', { results: [{ id: '77' }] }],
+    ['/wiki/api/v2/pages', { _links: { base: 'https://s/wiki' }, results: [
+      changed('9', 'Refund policy', 'Annual plans: refund within 30 days.', '2026-12-16T15:59:00Z'),
+      changed('1', 'P1', 'new refund text for the annual plan', '2026-12-16T15:00:00Z'),
+      changed('8', 'Office plants', 'Water them weekly.', '2026-12-16T14:00:00Z'),
+      changed('7', 'Old refund notes', 'annual plan refund', '2026-12-01T14:00:00Z'),
+    ] }],
+  ]);
+  const pages = await searchKb({ spaces: ['KB'], text: 'refund annual plan' }, conf, NOW);
+  assert.deepEqual(pages.map((p) => p.id), ['9', '1', '2', '3']); // not 8 (another topic), not 7 (long known to the search)
+  assert.deepEqual(pages[0], { id: '9', title: 'Refund policy', updated: '2026-12-16', text: 'Annual plans: refund within 30 days.', url: 'https://s/wiki/spaces/KB/pages/9' });
+  assert.equal(pages[1].text, 'new refund text for the annual plan');
+  const list = conf.calls.find((c) => c.startsWith('/wiki/api/v2/pages'));
+  assert.match(list, /space-id=77&sort=-modified-date/);
+});
+
+const wiki = ({ search, recent, next }) => async (path) => {
+  const url = decodeURIComponent(path);
+  const page = (p) => ({ id: p.id, title: p.title ?? `P${p.id}`, body: { storage: { value: `<p>${p.text}</p>` } }, version: { when: '2026-11-03T00:00:00Z', createdAt: p.at ?? '2026-12-16T15:00:00Z' }, _links: { webui: `/p/${p.id}` } });
+  if (url.includes('/content/search')) return res({ results: search(url).map(page), _links: { base: 'https://s/wiki' } });
+  if (url.startsWith('/wiki/api/v2/spaces')) return res({ results: [{ id: '77' }] });
+  return url.includes('cursor=2') ? res({ results: next.map(page), _links: {} }) : res({ results: recent.map(page), _links: next ? { next: '/wiki/api/v2/pages?cursor=2' } : {} });
+};
+const TODAY = new Date('2026-12-16T16:00:00Z');
+const many = (n, prefix, text) => Array.from({ length: n }, (_, i) => ({ id: `${prefix}${i}`, text }));
+
+// Found in the review: on a day with many edits there was no place left for the article about the agent's claim.
+test('searchKb: many pages edited today never push out the article about what the agent claimed', async () => {
+  const conf = wiki({
+    recent: many(8, 'r', 'billing invoice payment'),
+    search: (url) => (url.includes('warranty') ? [{ id: 'WARRANTY', text: 'warranty one year' }] : many(12, 'a', 'billing invoice')),
+  });
+  const ids = (await searchKb({ spaces: ['KB'], text: 'billing invoice payment', focus: 'The warranty lasts two years' }, conf, TODAY)).map((p) => p.id);
+  assert.ok(ids.includes('WARRANTY'), ids.join());
+  assert.equal(ids.length, 15); // never above the limit
+});
+
+test('searchKb: a small knowledge base is still read whole when only today\'s edits match; the direct copy wins', async () => {
+  const conf = wiki({
+    recent: [...many(3, 'r', 'login account help'), { id: 'REFUND', text: 'Refund within 30 days' }],
+    search: (url) => (url.includes('text ~') ? [] : [{ id: 'REFUND', text: 'Refund within 14 days' }, { id: 'OTHER', text: 'x' }]),
+  });
+  const pages = await searchKb({ spaces: ['KB'], text: 'login account Geld zurück' }, conf, TODAY);
+  assert.deepEqual(new Set(pages.map((p) => p.id)), new Set(['r0', 'r1', 'r2', 'REFUND', 'OTHER']));
+  assert.equal(pages.find((p) => p.id === 'REFUND').text, 'Refund within 30 days');
+});
+
+test('searchKb: on a busy wiki it keeps reading today\'s edits until they are older than a day', async () => {
+  const conf = wiki({
+    recent: many(50, 'r', 'office plants'), next: [{ id: 'REFUND', text: 'annual plan refund 30 days' }, { id: 'OLD', text: 'annual plan refund', at: '2026-12-01T00:00:00Z' }],
+    search: () => many(3, 'a', 'x'),
+  });
+  assert.equal((await searchKb({ spaces: ['KB'], text: 'refund annual plan' }, conf, TODAY))[0].id, 'REFUND');
+});
+
+test('searchKb: when the search finds next to nothing, every article changed today is read', async () => {
+  const conf = router([
+    ['/wiki/rest/api/content/search', { results: [], _links: { base: 'https://s/wiki' } }],
+    ['/wiki/api/v2/spaces', { results: [{ id: '77' }] }],
+    ['/wiki/api/v2/pages', { results: [{ id: '9', title: 'Refund policy', version: { createdAt: '2026-12-16T15:59:00Z' }, body: { storage: { value: '<p>Refund within 30 days.</p>' } }, _links: { webui: '/x' } }] }],
+  ]);
+  const pages = await searchKb({ spaces: ['KB'], text: 'Kann ich mein Geld zurück haben?' }, conf, new Date('2026-12-16T16:00:00Z'));
+  assert.deepEqual(pages.map((p) => p.id), ['9']);
 });
 
 test('searchKb: no spaces configured -> no request, empty list', async () => {

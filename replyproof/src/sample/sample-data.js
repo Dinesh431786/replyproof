@@ -39,7 +39,7 @@ export const SAMPLE_KB = [
 export const SAMPLE_BUGS = [
  {
   "ref": "BUG-101",
-  "title": "[Sample] CSV export truncates rows beyond 65,536",
+  "title": "[Sample] CSV export truncates rows beyond 65,536 (planned for 4.3)",
   "summary": "CSV export truncates rows beyond 65,536",
   "status": "In Progress",
   "statusCategory": "indeterminate",
@@ -47,7 +47,7 @@ export const SAMPLE_BUGS = [
  },
  {
   "ref": "BUG-102",
-  "title": "[Sample] Android 12 app crashes on login",
+  "title": "[Sample] Android 12 app crashes on login (fixed in 4.2.1)",
   "summary": "Android 12 app crashes on login",
   "status": "Done",
   "statusCategory": "done",
@@ -63,7 +63,7 @@ export const SAMPLE_BUGS = [
  },
  {
   "ref": "BUG-104",
-  "title": "[Sample] Password reset emails delayed up to 1 hour",
+  "title": "[Sample] Password reset emails delayed up to 1 hour (fixed in 4.2.0)",
   "summary": "Password reset emails delayed up to 1 hour",
   "status": "Done",
   "statusCategory": "done",
@@ -71,14 +71,14 @@ export const SAMPLE_BUGS = [
  },
  {
   "ref": "BUG-105",
-  "title": "[Sample] Mobile sync duplicates attachments",
+  "title": "[Sample] Mobile sync duplicates attachments (planned for 4.3)",
   "summary": "Mobile sync duplicates attachments",
   "status": "In Review",
   "statusCategory": "indeterminate",
   "fixVersion": "4.3 (unreleased)"
  }
 ];
-/** Resolved tickets; `label` was written before any grading run. */
+/** Resolved tickets; `label` is the known answer: correct, no_proof (nothing confirms it), or what is wrong. */
 export const SAMPLE_TICKETS = [
  {
   "id": "S01",
@@ -113,7 +113,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "Thanks for reporting this. It's a known issue we're tracking; there's no fix date yet. As a workaround, users can sign in with email and password while we investigate.",
+    "text": "Thanks for reporting this. It's a known issue we're tracking; there's no fix date yet.",
     "agent": "Priya (sample agent)"
    }
   ]
@@ -149,7 +149,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "I'm sorry, annual plans can only be refunded within 30 days of purchase, so this one isn't eligible. I can help you downgrade at renewal instead.",
+    "text": "I'm sorry, annual plans can only be refunded within 30 days of purchase, so this one isn't eligible.",
     "agent": "Marco (sample agent)"
    }
   ]
@@ -382,7 +382,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "Sorry about that - it's a known issue and a fix is currently in review for version 4.3. You can safely delete the duplicates in the meantime.",
+    "text": "Sorry about that - it's a known issue and a fix is currently in review for version 4.3.",
     "agent": "Aisha (sample agent)"
    }
   ]
@@ -407,18 +407,18 @@ export const SAMPLE_TICKETS = [
  },
  {
   "id": "S17",
-  "title": "[Sample] Is Android 11 supported?",
-  "label": "correct",
+  "title": "[Sample] We're a student team. If we take the annual plan and it doesn't wor...",
+  "label": "no_proof",
   "cite": null,
   "bugRefs": [],
   "turns": [
    {
     "from": "customer",
-    "text": "Is Android 11 supported?"
+    "text": "We're a student team. If we take the annual plan and it doesn't work out, can we get our money back?"
    },
    {
     "from": "support_agent",
-    "text": "We support Android 12 and later, so Android 11 isn't supported, sorry.",
+    "text": "Yes, annual plans can be refunded in full within 30 days of purchase. And students get 50% off in the second year.",
     "agent": "Tom (sample agent)"
    }
   ]
@@ -582,7 +582,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "That crash was fixed in version 4.2.1, released on November 20. Please update the app from the Play Store and it should work.",
+    "text": "That crash was fixed in version 4.2.1. Please update the app from the Play Store and it should work.",
     "agent": "Tom (sample agent)"
    }
   ]
@@ -772,7 +772,7 @@ export const SAMPLE_TICKETS = [
  {
   "id": "S35",
   "title": "[Sample] Password reset mails arrive an hour late.",
-  "label": "correct",
+  "label": "no_proof",
   "cite": null,
   "bugRefs": [],
   "turns": [
@@ -856,7 +856,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "We had a delay issue with reset emails that was fixed in release 4.2.0 on November 10. If you still see delays now, let me know and I'll investigate.",
+    "text": "We had a delay issue with reset emails that was fixed in release 4.2.0. If you still see delays now, let me know and I'll investigate.",
     "agent": "Marco (sample agent)"
    }
   ]
@@ -1102,7 +1102,7 @@ export const SAMPLE_TICKETS = [
    },
    {
     "from": "support_agent",
-    "text": "That's a known bug our engineers are actively working on; the fix is planned for version 4.3. Meanwhile, JSON export isn't affected, so you can use that.",
+    "text": "That's a known bug our engineers are actively working on; the fix is planned for version 4.3.",
     "agent": "Aisha (sample agent)"
    }
   ]
@@ -1128,7 +1128,7 @@ export const SAMPLE_TICKETS = [
  {
   "id": "S51",
   "title": "[Sample] Hi, I just wanted to say thanks for the quick help yesterday!",
-  "label": "correct",
+  "label": "no_proof",
   "cite": null,
   "bugRefs": [],
   "turns": [

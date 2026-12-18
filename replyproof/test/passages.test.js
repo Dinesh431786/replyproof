@@ -51,6 +51,7 @@ test('closestSentences: quotes the sentence about the claim, not the whole artic
   assert.equal(closestSentences(policy, 'Annual plans can only be refunded within 14 days of purchase.', 400), 'Annual plans can be refunded in full within 30 days of purchase.');
   assert.equal(closestSentences(policy, 'Your refund takes one business day to go back to your card', 400), 'Refunds go back to the original payment method and take 5-7 business days.');
   assert.equal(closestSentences('First. Second.', 'zebra', 400), 'First. Second.');
+  assert.equal(closestSentences('This page explains billing. '.repeat(30), 'zebra', 400), ''); // a guess is not a quote
 });
 
 test('coaching card: quotes exactly the sentence the AI named, and its author', () => {

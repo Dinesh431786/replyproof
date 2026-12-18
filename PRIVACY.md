@@ -18,7 +18,7 @@ replies against your own Confluence articles and the status of linked Jira bugs.
 
 Only while an admin has **SubQ AI** switched on (the default; it can be switched off in the settings):
 
-- The conversation or draft, up to about 15 relevant articles or excerpts, earlier versions of an article a reply
+- The conversation or draft, up to 15 relevant articles or excerpts, earlier versions of an article a reply
   contradicts, and the summaries and statuses of linked bugs go to **SubQ** (Subquadratic, `api.subq.ai`), which returns
   probabilities.
 - **Replaced with placeholders first:** e-mail addresses, phone numbers, payment card numbers, IP addresses, API keys and
@@ -35,8 +35,9 @@ With SubQ AI off, nothing leaves your site and no reply is checked automatically
 
 Everything is kept in Atlassian Forge storage, inside your site's installation:
 
-- **Results:** ticket key, outcome, probabilities, the cited article or bug, the account id of the agent, dates, and for
-  problems a coaching card that quotes the sentence in question (up to 400 characters) and the source.
+- **Results:** ticket key, outcome, probabilities, the cited article or bug, the account id of the agent, dates, and a card
+  that quotes one sentence of the reply (up to 400 characters): the wrong one with its source, the one without a source, or,
+  for a proven reply, the one its source confirms.
 - **Reviews:** QA leads' agree or disagree, with their account id.
 - **Settings:** spaces, limits, QA leads.
 - **Draft checks:** only how many per day and space, and their outcome. Not the text, the ticket or the person.
@@ -46,6 +47,7 @@ Everything is kept in Atlassian Forge storage, inside your site's installation:
 - A **coaching card**: the agent who wrote the sentence, the QA leads an admin chose, Jira admins and admins of that space.
   They must also be allowed to open the ticket.
 - **Team numbers**: people who can open the space. There is no ranking of agents anywhere.
+- **Linked bugs:** a reader who cannot open the linked issue sees the verdict, but not its key, title, status or version.
 - **Rovo and MCP** follow the same rules, with the permissions of the person asking.
 - Live dashboard updates say only that something changed in a space, not what.
 

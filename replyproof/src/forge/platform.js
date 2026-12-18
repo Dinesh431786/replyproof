@@ -5,7 +5,7 @@ import { sql, migrationRunner } from '@forge/sql';
 import { Queue } from '@forge/events';
 import { publishGlobal } from '@forge/realtime';
 import { MIGRATIONS, createDb } from '../storage/db.js';
-import { migrate } from '../storage/migrate.js';
+import { ensureSchema } from '../storage/migrate.js';
 import { createSettingsStore } from '../storage/settings.js';
 import { gradeWithSnap } from '../subq/client.js';
 import { withRetry } from '../core/retry.js';
@@ -37,8 +37,6 @@ const sqlExecutor = {
 };
 export const db = createDb(sqlExecutor);
 
-const runMigrations = () => migrate(MIGRATIONS, migrationRunner);
-
 /** The current installation (tenant), or null when the runtime does not say. */
 const installationId = () => {
   try {
@@ -56,9 +54,9 @@ const migratedByInstallation = new Map();
 /** Forge SQL migrations are idempotent; run once per installation per warm runtime. */
 export function ensureMigrated() {
   const id = installationId();
-  if (!id) return runMigrations();
+  if (!id) return ensureSchema(MIGRATIONS, migrationRunner, kv, null);
   if (!migratedByInstallation.has(id)) {
-    migratedByInstallation.set(id, runMigrations().catch((e) => {
+    migratedByInstallation.set(id, ensureSchema(MIGRATIONS, migrationRunner, kv, id).catch((e) => {
       migratedByInstallation.delete(id);
       throw e;
     }));
@@ -80,8 +78,8 @@ export async function enqueueMany(bodies) {
 export const publishProgress = (payload) => publishGlobal(PROGRESS_CHANNEL, payload);
 
 export const snap = ({ state, questions }, opts = {}) => gradeWithSnap({ state, questions, apiKey: process.env.SUBQ_API_KEY, fetchImpl: fetch, ...opts });
-/** For someone waiting on screen: a screen's function has 25 s in total. */
-export const quickSnap = (request) => snap(request, { maxAttempts: 2, timeoutMs: 9000 });
+/** For someone waiting on screen: their function has 25 s in total, which all requests of one check share. */
+export const quickSnap = (deadline) => (request) => snap(request, { maxAttempts: 2, timeoutMs: 9000, deadline });
 
 /** Jira (site) administrator, checked as the calling user. */
 export async function isSiteAdmin() {

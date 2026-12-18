@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { contradictedArticles, taskFor, isFindingTaskTitle } from '../src/core/article-findings.js';
 import { buildDashboard } from '../src/core/dashboard.js';
-import { canSeeCard } from '../src/core/visibility.js';
+import { canSeeCard, forReader, visibleTo } from '../src/core/visibility.js';
 
 const now = new Date('2026-12-20T12:00:00.000Z');
 const g = (ticketKey, agentId, citeId, daysAgo, outcome = 'flag', title = 'Refund policy') => ({
@@ -45,9 +45,11 @@ test('buildDashboard: totals from SQL counts, newest-first lists, top articles, 
     topArticles: [{ pageId: '501', title: 'Refund policy', contradictions: 2, distinctAgents: 2 }],
     flags: [g('SD-2', 'b', '501', 2), g('SD-1', 'a', '501', 1)],
     reviews: [g('SD-3', 'c', '502', 3, 'review', 'Exports')],
+    gaps: [{ ticketKey: 'SD-5', gradedAt: '2026-12-09T10:00:00Z', card: { said: 'Students get 50% off.' } }, { ticketKey: 'SD-6', gradedAt: '2026-12-09T11:00:00Z', card: { note: 'no fact' } }],
     calibration: { agree: 9, disagree: 1, rate: 0.9 },
   });
-  assert.deepEqual(d.counts, { graded: 4, flag: 2, review: 1, pass: 1, noEvidence: 4, deferred: 2, error: 1, manualReview: 1, skipped: 0 });
+  assert.deepEqual(d.knowledgeGaps, [{ ticketKey: 'SD-5', headline: '“Students get 50% off.”', gradedAt: '2026-12-09T10:00:00Z' }]);
+  assert.deepEqual(d.counts, { graded: 8, flag: 2, review: 1, pass: 1, noEvidence: 4, deferred: 2, error: 1, manualReview: 1, skipped: 0 });
   assert.deepEqual(d.recentFlags.map((x) => x.ticketKey), ['SD-1', 'SD-2']);
   assert.deepEqual(d.reviewQueue.map((x) => x.ticketKey), ['SD-3']);
   assert.deepEqual(d.topArticles[0], { pageId: '501', title: 'Refund policy', contradictions: 2, distinctAgents: 2 });
@@ -65,19 +67,24 @@ test('canSeeCard: own agent, admins and QA leads; sample tickets are demo data v
   assert.equal(canSeeCard(null, grade, {}), false);
 });
 
-test('buildDashboard: totals stay team-wide; ticket lists show only what the viewer may see', () => {
-  const flags = [
-    { ticketKey: 'SD-1', outcome: 'flag', agentId: 'a1', gradedAt: '2026-12-09T10:00:00Z', card: { headline: 'h1' } },
-    { ticketKey: 'SD-2', outcome: 'flag', agentId: 'a2', gradedAt: '2026-12-09T11:00:00Z', card: { headline: 'h2' } },
-  ];
-  const reviews = [{ ticketKey: 'SD-3', outcome: 'review', agentId: 'a2', gradedAt: '2026-12-09T12:00:00Z', card: { headline: 'h3' } }];
-  const input = { counts: { flag: 2, review: 1 }, topArticles: [], flags, reviews, calibration: { agree: 0, disagree: 0, rate: null } };
-  const d = buildDashboard({ ...input, canSee: (x) => canSeeCard('a1', x, {}) });
-  assert.equal(d.counts.flag, 2);
-  assert.equal(d.counts.review, 1);
-  assert.deepEqual(d.recentFlags.map((x) => x.ticketKey), ['SD-1']);
-  assert.deepEqual(d.reviewQueue, []);
-  assert.deepEqual(buildDashboard(input).recentFlags.map((x) => x.ticketKey), ['SD-2', 'SD-1']);
+test('ticket lists show only what the viewer may see, newest first, up to the limit', () => {
+  const grades = [{ ticketKey: 'SD-3', agentId: 'a1' }, { ticketKey: 'SD-2', agentId: 'a2' }, { ticketKey: 'SD-1', agentId: 'a1' }];
+  assert.deepEqual(visibleTo('a1', {}, grades, 10).map((g) => g.ticketKey), ['SD-3', 'SD-1']);
+  assert.deepEqual(visibleTo('lead', { isQaLead: true }, grades, 2).map((g) => g.ticketKey), ['SD-3', 'SD-2']);
+});
+
+// Found in the review: the app reads linked bugs as itself, so a card could show one from a closed project.
+test('a linked bug the reader cannot open: the verdict stays, its key, title, status and version do not', async () => {
+  const bug = (outcome, headline) => ({ ticketKey: 'SD-1', outcome, citeId: 'SEC-7', card: { source: 'bug', sourceTitle: 'SEC-7', status: 'In Progress', link: '/browse/SEC-7', headline, said: 'It is fixed.', correct: 'SEC-7 "Tokens exposed" is In Progress.' } });
+  const article = { ticketKey: 'SD-2', outcome: 'flag', card: { source: 'article', sourceTitle: 'Refund policy' } };
+  const asked = [];
+  const shown = await forReader([bug('flag', 'Claimed "fixed", but SEC-7 is still In Progress'), bug('pass', 'Matches SEC-7, which is In Progress'), article, { ticketKey: 'SD-3', outcome: 'pass', card: null }], async (k) => { asked.push(k); return false; });
+  assert.doesNotMatch(JSON.stringify(shown), /SEC-7|Tokens|In Progress/);
+  assert.equal(shown[0].card.said, 'It is fixed.');
+  assert.match(shown[1].card.headline, /^Matches a linked issue/);
+  assert.deepEqual(shown[2], article);
+  assert.deepEqual(asked, ['SEC-7']);
+  assert.equal((await forReader([bug('flag', 'h')], async () => true))[0].card.status, 'In Progress');
 });
 
 // Every screen shares one resolver, so a user could call an admin function from another screen via devtools.

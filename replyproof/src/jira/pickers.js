@@ -15,16 +15,20 @@ export async function listProjects(jiraGet) {
   return out;
 }
 
-/** @returns {Promise<{key:string,name:string}[]>} up to 5,000 spaces, by name; personal spaces are left out */
+/**
+ * Up to 5,000 spaces, by name; personal spaces are left out. `reachable` is false when Confluence refused or failed the
+ * first request: usually because it is not connected to this installation (the install dialog leaves it unticked).
+ * @returns {Promise<{spaces:{key:string,name:string}[], reachable:boolean}>}
+ */
 export async function listSpaces(confluenceGet) {
-  const out = [];
+  const spaces = [];
   let next = '/wiki/api/v2/spaces?limit=250&sort=name';
   for (let page = 0; next && page < MAX_PAGES; page++) {
-    const r = await confluenceGet(next);
-    if (!r.ok) break;
+    const r = await confluenceGet(next).catch(() => null);
+    if (!r?.ok) return { spaces, reachable: page > 0 };
     const d = await r.json();
-    out.push(...(d.results ?? []).filter((s) => s.type !== 'personal').map((s) => ({ key: s.key, name: s.name })));
+    spaces.push(...(d.results ?? []).filter((s) => s.type !== 'personal').map((s) => ({ key: s.key, name: s.name })));
     next = d._links?.next ?? null;
   }
-  return out;
+  return { spaces, reachable: true };
 }

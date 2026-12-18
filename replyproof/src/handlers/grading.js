@@ -31,9 +31,12 @@ export const gradingDeps = () => ({
   now: () => new Date(),
 });
 
-/** For "Check before you send" (see pipeline/draft-check.js). */
+/** How long the AI requests of one draft check may run, so the answer (or a clear message) comes within Forge's 25 s. */
+const DRAFT_AI_MS = 21000;
+
+/** For one "Check before you send" (see pipeline/draft-check.js). */
 export const draftDeps = () => ({
-  ...evidenceDeps(quickSnap),
+  ...evidenceDeps(quickSnap(Date.now() + DRAFT_AI_MS)),
   roles: (accountId, ticketKey) => rolesFor(accountId, null, ticketKey),
   count: (projectKey, outcome) => db.countDraftCheck(projectKey, outcome),
 });

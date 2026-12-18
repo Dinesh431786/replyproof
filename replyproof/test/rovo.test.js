@@ -28,7 +28,8 @@ test('getTicketGrade: the agent sees their own coaching, with the citation', asy
   const out = await a.getTicketGrade({ ticketKey: 'SD-12' }, { accountId: 'agent-7' });
   assert.equal(out.outcome, 'flag');
   assert.equal(out.coaching.headline, grade.card.headline);
-  assert.equal(out.coaching.link, 'https://s/wiki/501');
+  assert.equal(out.coaching.source, 'https://s/wiki/501');
+  assert.equal(out.coaching.youWrote, grade.card.said);
 });
 
 test('getTicketGrade: other agents are refused based on context.accountId, never on inputs', async () => {
@@ -121,5 +122,20 @@ test('checkReply: clear advice with the source; the caller comes from the platfo
     problem: card.headline, youWrote: '14 days', sourceSays: '30 days', source: card.link, wasTrueUntil: '2026-11-03',
   });
   assert.deepEqual(seen, [[{ ticketKey: 'SD-12', reply: '14 days' }, 'agent-7']]);
+  const proof = { headline: 'Backed by "Refund policy"', said: '30 days', correct: 'within 30 days', link: card.link };
+  const ask = (outcome, c) => createActions(deps({ checkBeforeSending: async () => ({ ok: true, outcome, confidence: 0, card: c }) })).checkReply({ ticketKey: 'SD-12', reply: 'x' }, { accountId: 'agent-7' });
+  assert.deepEqual(await ask('pass', proof), { advice: 'Good to send: the source below confirms it.', confidence: 0, youWrote: '30 days', sourceSays: 'within 30 days', source: card.link });
+  const unproven = await ask('no_evidence', { headline: 'No source says this', said: 'Students get 50% off.', note: 'Nothing contradicts it…', backedBy: { title: 'Refund policy', link: 'https://s/wiki/501' } });
+  assert.match(unproven.advice, /^No proof found/);
+  assert.deepEqual({ ...unproven, advice: undefined, confidence: undefined }, {
+    advice: undefined, confidence: undefined, noSourceFor: 'Students get 50% off.', note: 'Nothing contradicts it…', restBackedBy: { title: 'Refund policy', link: 'https://s/wiki/501' },
+  });
   assert.deepEqual(await createActions(deps()).checkReply({}, { accountId: null }), { error: 'not used' });
+});
+
+// Found live: given "/browse/TD-63", Rovo completed it with a made-up site address.
+test('links stored without the site address are completed with the real one', async () => {
+  const card = { headline: 'Claimed "fixed", but TD-63 is still To Do', said: 'It is fixed.', correct: 'TD-63 is To Do.', link: '/browse/TD-63', source: 'bug', sourceTitle: 'TD-63' };
+  const a = createActions(deps({ siteUrl: async () => 'https://acme.atlassian.net', checkBeforeSending: async () => ({ ok: true, outcome: 'flag', confidence: 0.99, card }) }));
+  assert.equal((await a.checkReply({ ticketKey: 'SD-12', reply: 'x' }, { accountId: 'agent-7' })).source, 'https://acme.atlassian.net/browse/TD-63');
 });

@@ -23,6 +23,8 @@ export async function gradeTicket(issueKey, d, { force = false } = {}) {
     if (e instanceof TicketGoneError) return { ticketKey: issueKey, outcome: 'skipped_gone' };
     throw e;
   }
+  // Retries can outlive the settings: an admin may have removed this project since.
+  if (!settings.projects.includes(convo.projectKey)) return { ticketKey: issueKey, outcome: 'skipped_not_selected' };
   // Jira fires "updated" for every status change; only resolved tickets are graded.
   if (!convo.resolvedAt) return { ticketKey: issueKey, outcome: 'skipped_unresolved' };
   // The trigger and the hourly sweep can both queue the same resolution; grade (and pay for) it once.

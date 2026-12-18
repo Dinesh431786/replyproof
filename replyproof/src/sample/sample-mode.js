@@ -52,6 +52,9 @@ export function removeBlockedReason(status, now = Date.now()) {
   return null;
 }
 
+/** Everything the sample desk consists of, to show how far it is. Every item is recorded as soon as it exists. */
+export const SAMPLE_SIZE = SAMPLE_KB.length + SAMPLE_BUGS.length + SAMPLE_TICKETS.length + SAMPLE_OPEN_TICKETS.length;
+
 const escapeHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const pageHtml = (text) => `<p>${escapeHtml(text)}</p>`;
 
@@ -65,16 +68,12 @@ const pageHtml = (text) => `<p>${escapeHtml(text)}</p>`;
  * @param {{addSampleItem:Function}} registry
  */
 export async function createSampleDesk({ jsmProjectKey, bugProjectKey, spaceKey }, apis, registry) {
-  const pageIds = [];
   for (const p of SAMPLE_KB) {
     const { id } = await apis.createPage({ spaceKey, title: p.title, html: pageHtml(p.previousText ?? p.text) });
     await registry.addSampleItem({ kind: 'page', id });
     // A policy that changed: Confluence keeps the old text as version 1, like it would for a real edit.
     if (p.previousText) await apis.updatePage({ id, title: p.title, html: pageHtml(p.text), message: p.change });
-    pageIds.push(id);
   }
-  // Confluence indexes new pages for search a little later; a ticket graded before that would miss its article.
-  if (apis.waitUntilSearchable) await apis.waitUntilSearchable(pageIds);
   const bugKeyByRef = {};
   for (const b of SAMPLE_BUGS) {
     const { id, key } = await apis.createIssue({ projectKey: bugProjectKey, summary: b.title, description: b.summary, kind: 'bug' });
@@ -161,14 +160,14 @@ export async function removeSampleDesk(apis, registry, { purge } = {}) {
 
 /**
  * Live accuracy check: graded sample tickets vs. their known labels.
- * Agreement = correct -> pass, incorrect -> flag. Review-band results count as NOT agreeing (sent to a
- * human). The rate covers AI decisions only; failed calls and manual reviews are reported separately.
+ * Agreement = correct -> pass, nothing confirms it -> no proof found, wrong -> flag. "Needs a QA look" never agrees.
+ * The rate covers AI decisions only; failed calls and manual reviews are reported separately.
  * @param {{outcome:string, sampleLabel:string|null}[]} grades
  */
 export function sampleAccuracy(grades) {
   const recorded = grades.filter((g) => g.sampleLabel);
-  const decided = recorded.filter((g) => ['pass', 'flag', 'review'].includes(g.outcome));
-  const expectedOf = (g) => (g.sampleLabel === 'correct' ? 'pass' : 'flag');
+  const decided = recorded.filter((g) => ['pass', 'flag', 'review', 'no_evidence'].includes(g.outcome));
+  const expectedOf = (g) => ({ correct: 'pass', no_proof: 'no_evidence' }[g.sampleLabel] ?? 'flag');
   const agree = decided.filter((g) => g.outcome === expectedOf(g)).length;
   return {
     // Every miss is listed so anyone can open the ticket and judge it.

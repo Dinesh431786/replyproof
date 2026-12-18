@@ -4,6 +4,7 @@
 
 const READ_RETRY = new Set([429, 502, 503, 504]);
 const WRITE_RETRY = new Set([429]);
+const defaultSleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
 /**
  * @param {() => Promise<{status:number, headers?:{get:(name:string)=>string|null}}>} call
@@ -11,7 +12,7 @@ const WRITE_RETRY = new Set([429]);
  */
 export async function withRetry(call, {
   method = 'GET', maxAttempts = 4, maxDelayMs = 10000,
-  sleep = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); }), random = Math.random,
+  sleep = defaultSleep, random = Math.random,
 } = {}) {
   const retryable = String(method).toUpperCase() === 'GET' ? READ_RETRY : WRITE_RETRY;
   let res;
@@ -23,4 +24,18 @@ export async function withRetry(call, {
     await sleep(Math.min(Number.isFinite(header) && header > 0 ? header * 1000 : backoff, maxDelayMs));
   }
   return res;
+}
+
+/**
+ * For an item the app has just created: Jira can answer 404 for a moment, until all of its servers know the item.
+ * @param {()=>Promise<{status:number}>} call
+ * @param {{maxAttempts?:number, sleep?:(ms:number)=>Promise<void>}} [opts]
+ * @returns {Promise<object>} the first response that is not a 404, or the last one
+ */
+export async function onceVisible(call, { maxAttempts = 6, sleep = defaultSleep } = {}) {
+  for (let attempt = 1; ; attempt++) {
+    const r = await call();
+    if (r.status !== 404 || attempt >= maxAttempts) return r;
+    await sleep(1000 * attempt);
+  }
 }

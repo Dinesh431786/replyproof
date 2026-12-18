@@ -74,7 +74,69 @@ test('(c) zero KB pages: only the linked bug is checked; an answer about article
   });
   const g = await gradeTicket('SD-12', d);
   assert.equal(g.pContradicts, 0);
+  assert.notEqual(g.outcome, 'flag');
+});
+
+const answering = (answers) => async () => ({ answers: { contradicts_kb: { noul: 0.01 }, false_fix_claim: { noul: 0.01 }, cited_article: { choice: 'none' }, cited_bug: { choice: 'none' }, ...answers }, usage: {} });
+
+// Found live: the right article was missing from the search, and the app still said "Looks right".
+test('a pass needs proof: the result names the article that backs the reply, with both sentences', async () => {
+  const turns = [CONVO.turns[0], { from: 'support_agent', text: 'Good news! Annual plans can be refunded within 30 days. Anything else?', agentId: 'agent-7' }];
+  const g = await gradeTicket('SD-12', deps({ fetchConversation: async () => ({ ...CONVO, turns }), snap: answering({ confirmed_by: { choice: '501' } }) }).d);
   assert.equal(g.outcome, 'pass');
+  assert.deepEqual(g.card, {
+    headline: 'Backed by "Refund policy"', source: 'article', sourceTitle: 'Refund policy', updated: '2026-11-03', link: 'https://s/wiki/501',
+    said: 'Annual plans can be refunded within 30 days.', correct: 'Annual plans can be refunded within 30 days.',
+  });
+  assert.equal(g.citeId, null); // counts of contradicted articles look at citeId
+});
+
+test('a wrong reply costs one AI request; only a reply nothing contradicts is asked for its proof, and both count', async () => {
+  const wrong = deps();
+  await gradeTicket('SD-12', wrong.d);
+  assert.equal(wrong.calls.snap, 1);
+  const asked = [];
+  const { d } = deps({ snap: async (req) => { asked.push(Object.keys(req.questions)); return { answers: { contradicts_kb: { noul: 0.01 }, confirmed_by: { choice: '501' } }, usage: { input_tokens: 900 } }; } });
+  assert.equal((await gradeTicket('SD-12', d)).inputTokens, 1800);
+  assert.deepEqual(asked[1], ['confirmed_by']);
+});
+
+// Found in the review: one proven sentence turned a whole reply green, made-up promises included.
+test('one sentence without a source: no pass; the card quotes that sentence, its author, and what backs the rest', async () => {
+  const turns = [CONVO.turns[0], { from: 'support_agent', text: 'Annual plans can be refunded within 30 days. We also restore deleted data for free.', agentId: 'agent-7' }, { from: 'support_agent', text: 'Have a nice day!', agentId: 'agent-9' }];
+  const snap = answering({ confirmed_by: { choice: '501' }, unproven_statement: { choice: 'm2.2' } });
+  const g = await gradeTicket('SD-12', deps({ fetchConversation: async () => ({ ...CONVO, turns }), snap }).d);
+  assert.equal(g.outcome, 'no_evidence');
+  assert.equal(g.card.headline, 'No source says this');
+  const unsure = answering({ confirmed_by: { choice: '501' }, unproven_statement: { choice: 'm2.2', probabilities: { 'm2.2': 0.55 } } });
+  assert.equal((await gradeTicket('SD-12', deps({ fetchConversation: async () => ({ ...CONVO, turns }), snap: unsure }).d)).outcome, 'pass');
+  assert.equal(g.card.said, 'We also restore deleted data for free.');
+  assert.deepEqual(g.card.backedBy, { title: 'Refund policy', link: 'https://s/wiki/501' });
+  assert.equal(g.agentId, 'agent-7');
+});
+
+// Found in the review: a project removed from the settings was still sent to the AI by retries.
+test('a ticket of a project that is not selected (any more) is skipped: nothing is sent or saved', async () => {
+  const { d, saved, calls } = deps({ settings: async () => ({ ...SETTINGS, projects: ['OTHER'] }) });
+  assert.equal((await gradeTicket('SD-12', d)).outcome, 'skipped_not_selected');
+  assert.equal(calls.snap + saved.length, 0);
+});
+
+test('a pass backed by a bug shows its live status', async () => {
+  const turns = [CONVO.turns[0], { from: 'support_agent', text: 'The SAML login loop is not fixed yet.', agentId: 'agent-7' }];
+  const g = await gradeTicket('SD-12', deps({ fetchConversation: async () => ({ ...CONVO, turns }), snap: answering({ confirmed_by: { choice: 'BUG-103' } }) }).d);
+  assert.equal(g.outcome, 'pass');
+  assert.equal(g.card.headline, 'Matches BUG-103, which is To Do');
+  assert.equal(g.card.status, 'To Do');
+  assert.equal(g.card.link, '/browse/BUG-103');
+});
+
+test('nothing contradicts the reply but nothing covers it either: not a pass', async () => {
+  for (const confirmed_by of [{ choice: 'none' }, undefined, { choice: 'unknown-id' }]) {
+    const g = await gradeTicket('SD-12', deps({ snap: answering({ confirmed_by }) }).d);
+    assert.equal(g.outcome, 'no_evidence');
+    assert.match(g.card.note, /no article or linked bug confirms it/);
+  }
 });
 
 // Found in the audit: a ticket over the daily budget became "manual review" for good.
@@ -123,11 +185,11 @@ test('two agents: the card quotes the wrong statement and coaches its author, no
   assert.equal((await gradeTicket('SD-12', d)).agentId, 'agent-7');
 });
 
-test('two agents, nothing wrong: the result belongs to the agent who answered last', async () => {
-  const { d } = deps({ fetchConversation: async () => ({ ...CONVO, turns: HANDOFF }), snap: async () => ({ answers: { contradicts_kb: { noul: 0.02 } }, usage: {} }) });
+test('two agents, nothing wrong: the result belongs to the agent whose sentence is the proof', async () => {
+  const { d } = deps({ fetchConversation: async () => ({ ...CONVO, turns: HANDOFF }), snap: async () => ({ answers: { contradicts_kb: { noul: 0.02 }, confirmed_by: { choice: '501' } }, usage: {} }) });
   const g = await gradeTicket('SD-12', d);
   assert.equal(g.outcome, 'pass');
-  assert.equal(g.agentId, 'agent-9');
+  assert.equal(g.agentId, 'agent-7'); // the result belongs to whoever wrote the quoted sentence
   assert.equal(g.citeId, null);
 });
 
@@ -182,7 +244,7 @@ test('coaching card for a false fix claim cites the bug status', () => {
   });
   assert.equal(agentId, 'agent-7');
   assert.equal(card.headline, 'Claimed "fixed", but BUG-103 is still To Do');
-  assert.equal(card.correct, 'BUG-103 "SAML login loop" is To Do (no fix version yet).');
+  assert.equal(card.correct, 'BUG-103 "SAML login loop" is To Do.');
   assert.deepEqual([card.source, card.status, card.link], ['bug', 'To Do', '/browse/BUG-103']);
 });
 
@@ -206,7 +268,7 @@ test('no linked bugs: false-fix questions are not asked and count as 0', async (
   let sent;
   const { d } = deps({
     fetchLinkedBugs: async () => [],
-    snap: async (req) => { sent = req; return { answers: { contradicts_kb: { noul: 0.05 }, cited_article: { choice: 'none' } }, usage: {} }; },
+    snap: async (req) => { sent ??= req; return { answers: { contradicts_kb: { noul: 0.05 }, cited_article: { choice: 'none' }, confirmed_by: { choice: '501' } }, usage: {} }; },
   });
   const g = await gradeTicket('SD-12', d);
   assert.equal(sent.questions.cited_bug, undefined);

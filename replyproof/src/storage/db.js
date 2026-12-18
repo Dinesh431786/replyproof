@@ -4,10 +4,14 @@
 // Forge SQL stops a SELECT after 5 s and a DELETE after 10 s, so every query here is indexed or bounded.
 
 /**
- * Applied in order, each once per site (see migrate.js). Several servers can apply the same one at the same moment
- * (a page makes several calls at once), so every statement must be safe to repeat: IF NOT EXISTS everywhere.
+ * Applied in order, each once per site (see migrate.js). Add new statements at the end; never edit or reorder these.
+ * - Several servers can apply the same one at the same moment, so every statement must be safe to repeat.
+ * - Forge allows 25 table changes a minute per site, so a fresh install must need only a few: one complete statement
+ *   per table, indexes included.
  */
 export const MIGRATIONS = [
+  // Indexes: windowed counts, the hourly retry scan and retention use graded_at; erasing an account uses agent_id.
+  // cause 'outdated' = the reply was right until the article changed.
   `CREATE TABLE IF NOT EXISTS grades (
      ticket_key VARCHAR(64) NOT NULL,
      project_key VARCHAR(32) NOT NULL,
@@ -25,8 +29,15 @@ export const MIGRATIONS = [
      input_tokens INT,
      card_json TEXT,
      sample_label VARCHAR(32),
+     attempts INT DEFAULT 0,
+     error_kind VARCHAR(16),
+     cause VARCHAR(16),
      PRIMARY KEY (ticket_key, resolved_at),
-     INDEX idx_grades_project (project_key, outcome)
+     INDEX idx_grades_project (project_key, outcome),
+     INDEX idx_grades_project_time (project_key, graded_at),
+     INDEX idx_grades_outcome_time (outcome, graded_at),
+     INDEX idx_grades_time (graded_at),
+     INDEX idx_grades_agent (agent_id)
    )`,
   `CREATE TABLE IF NOT EXISTS reviews (
      ticket_key VARCHAR(64) NOT NULL,
@@ -37,23 +48,7 @@ export const MIGRATIONS = [
      created_at VARCHAR(40) NOT NULL,
      PRIMARY KEY (ticket_key, reviewer_id)
    )`,
-  `CREATE TABLE IF NOT EXISTS article_flags (
-     page_id VARCHAR(64) NOT NULL PRIMARY KEY,
-     title VARCHAR(512),
-     contradictions_14d INT,
-     distinct_agents INT,
-     task_key VARCHAR(64),
-     updated_at VARCHAR(40)
-   )`,
-  // v004, v005: failed AI checks record how often they were tried and whether retrying can help.
-  'ALTER TABLE grades ADD COLUMN IF NOT EXISTS attempts INT DEFAULT 0',
-  'ALTER TABLE grades ADD COLUMN IF NOT EXISTS error_kind VARCHAR(16)',
-  // v006-v009: windowed counts, the hourly retry scan and retention filter on graded_at; erasing an account on agent_id.
-  'CREATE INDEX IF NOT EXISTS idx_grades_project_time ON grades (project_key, graded_at)',
-  'CREATE INDEX IF NOT EXISTS idx_grades_outcome_time ON grades (outcome, graded_at)',
-  'CREATE INDEX IF NOT EXISTS idx_grades_time ON grades (graded_at)',
-  'CREATE INDEX IF NOT EXISTS idx_grades_agent ON grades (agent_id)',
-  // v010: what the app itself created for the sample desk. Only these items count as samples or get deleted.
+  // What the app itself created for the sample desk. Only these items count as samples or get deleted.
   `CREATE TABLE IF NOT EXISTS sample_items (
      kind VARCHAR(12) NOT NULL,
      item_id VARCHAR(64) NOT NULL,
@@ -63,7 +58,6 @@ export const MIGRATIONS = [
      PRIMARY KEY (kind, item_id),
      INDEX idx_sample_items_key (item_key)
    )`,
-  // v011, v012: article reviews per project (article_flags was site-wide, so one project could see another's).
   `CREATE TABLE IF NOT EXISTS article_reviews (
      project_key VARCHAR(32) NOT NULL,
      page_id VARCHAR(64) NOT NULL,
@@ -72,13 +66,10 @@ export const MIGRATIONS = [
      distinct_agents INT,
      task_key VARCHAR(64),
      updated_at VARCHAR(40),
+     finding VARCHAR(16),
      PRIMARY KEY (project_key, page_id)
    )`,
-  'DROP TABLE IF EXISTS article_flags',
-  // v014, v015: why an answer was wrong ('outdated': right until the article changed), and what it means for the article.
-  'ALTER TABLE grades ADD COLUMN IF NOT EXISTS cause VARCHAR(16)',
-  'ALTER TABLE article_reviews ADD COLUMN IF NOT EXISTS finding VARCHAR(16)',
-  // v016: how many drafts were checked before sending, per day. Counts only: no ticket, no text, no person.
+  // How many drafts were checked before sending, per day. Counts only: no ticket, no text, no person.
   `CREATE TABLE IF NOT EXISTS draft_checks (
      project_key VARCHAR(32) NOT NULL,
      day VARCHAR(10) NOT NULL,
@@ -202,11 +193,11 @@ export function createDb(sql) {
       return rows.map(toGrade);
     },
 
-    /** Tickets that hit the daily AI budget, oldest first; the sweep grades them once there is budget again. */
-    async listDeferred(limit) {
+    /** Tickets of these projects that hit the daily AI budget, oldest first; the sweep grades them once there is budget again. */
+    async listDeferred(projects, limit) {
       const n = Math.min(Math.max(Math.trunc(Number(limit)) || 0, 0), 200);
-      if (!n) return [];
-      const rows = await sql.run(`SELECT ticket_key FROM grades WHERE outcome = 'deferred' ORDER BY graded_at ASC LIMIT ${n}`);
+      if (!n || !projects.length) return [];
+      const rows = await sql.run(`SELECT ticket_key FROM grades WHERE outcome = 'deferred' AND project_key IN (${projects.map(() => '?').join(', ')}) ORDER BY graded_at ASC LIMIT ${n}`, projects);
       return rows.map((r) => r.ticket_key);
     },
 

@@ -3,7 +3,8 @@
 FSRT does not follow three harmless patterns of this code base, so in the copy:
 1. the manifest names each handler where it is defined (src/index.js only passes them on);
 2. the resolver class is imported directly (the app unwraps it, because the bundler can nest the default export);
-3. Atlassian calls are made directly instead of inside the retry wrapper.
+3. Atlassian calls are made directly instead of inside the retry wrapper;
+4. resolvers are defined with resolver.define directly (the app passes them through a licence gate that calls nothing).
 
 Usage: python scan_view.py <replyproof/> <copy>
 """
@@ -31,4 +32,8 @@ rewrite("manifest.yml", r"handler: index\.(\w+)", lambda m: f"handler: {where[m.
 rewrite("src/handlers/resolvers.js", r"import \* as resolverModule from '@forge/resolver';", "import Resolver from '@forge/resolver';", 1)
 rewrite("src/handlers/resolvers.js", r"const Resolver = resolverModule[^\n]*\n", "", 1)
 rewrite("src/forge/platform.js", r"withRetry\(\(\) => (asApp\(\)\.request\w+\(.*\))(?:, \{ method \})?\);", r"\1;", 4)
-print(f"{len(where)} handlers")
+resolvers = (copy / "src/handlers/resolvers.js").read_text(encoding="utf-8").count("\ndefine('")
+if resolvers == 0:
+    sys.exit("src/handlers/resolvers.js: no define(' calls found")
+rewrite("src/handlers/resolvers.js", r"\ndefine\('", "\nresolver.define('", resolvers)
+print(f"{len(where)} handlers, {resolvers} resolvers")

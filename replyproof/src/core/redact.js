@@ -3,6 +3,9 @@
 
 const IP_RX = /\b(?:\d{1,3}\.){3}\d{1,3}\b/g;
 
+// Written with dots, a phone number looks like a version number, so it is replaced before versions are protected.
+const DOTTED_PHONE_RX = /(?<![\w.])(?:\+?\d{1,3}\.)?\(?\d{2,4}\)?\.\d{3,4}\.\d{3,4}\b(?!\.\d)/g;
+
 // Facts the grader needs must survive: ISO dates, version numbers (x.y or x.y.z), clock times.
 const PROTECT_RX = /\b\d{4}-\d{2}-\d{2}\b|\b\d+(?:\.\d+){1,2}\b(?!\.\d)|\b\d{1,2}:\d{2}(?::\d{2})?\b/g;
 
@@ -22,6 +25,7 @@ export function redact(text) {
   if (!text) return '';
   const kept = [];
   let out = String(text).replace(IP_RX, '[IP]'); // IPs first: never a fact the grader needs
+  out = out.replace(DOTTED_PHONE_RX, '[PHONE]');
   out = out.replace(PROTECT_RX, (m) => {
     kept.push(m);
     return `\uE000${kept.length - 1}\uE000`; // private-use marker, never in real text

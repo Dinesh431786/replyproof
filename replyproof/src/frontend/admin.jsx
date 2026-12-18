@@ -3,7 +3,7 @@ import ForgeReconciler, {
   Button, Heading, Inline, Label, Link, SectionMessage, Select, Spinner, Stack, Strong, Text, TextArea, Textfield, Toggle, UserPicker,
 } from '@forge/react';
 import { invoke } from '@forge/bridge';
-import { storageText, usageText } from '../core/outcomes.js';
+import { outcomeOf, storageText, usageText } from '../core/outcomes.js';
 import { Finding } from './finding.jsx';
 
 const toOptions = (items) => items.map((x) => ({ label: `${x.name} (${x.key})`, value: x.key }));
@@ -168,7 +168,7 @@ const App = () => {
   const acc = sample?.accuracy;
   const statusText = (() => {
     switch (st?.state) {
-      case 'creating': return `creating the sample desk (a few minutes)…${acc?.recorded ? ` ${acc.recorded} graded so far` : ''}`;
+      case 'creating': return `creating… ${sample.progress?.done ?? 0} of ${sample.progress?.of ?? '?'} articles, bugs and tickets${acc?.recorded ? ` · ${acc.recorded} replies checked` : ''} (about 4 minutes)`;
       case 'removing': return 'removing sample data…';
       case 'removed': return `removed${st.issues != null ? ` (${st.issues} issues, ${st.pages} pages)` : ''}.${st.kept?.length ? ` Kept because they were renamed: ${st.kept.join(', ')}.` : ''}`;
       case 'failed': return `creation failed: ${st.error ?? 'unknown error'}. Remove sample data, then try again.`;
@@ -187,16 +187,26 @@ const App = () => {
   return (
     <Stack space="space.300">
       {notice ? <SectionMessage appearance={notice.appearance}><Text>{notice.text}</Text></SectionMessage> : null}
+      {data.licensed === false ? (
+        <SectionMessage appearance="warning" title="ReplyProof is paused">
+          <Text>The subscription on this site is not active, so replies are not checked and the dashboard, Rovo and MCP answer with this notice. Your settings and results are kept, and you can still remove the sample data. A site admin can renew it in Atlassian Administration, under Apps.</Text>
+        </SectionMessage>
+      ) : null}
+      {data.confluence === false ? (
+        <SectionMessage appearance="warning" title="Confluence is not connected">
+          <Text>ReplyProof could not reach Confluence, so it cannot read your knowledge articles or create the sample desk. To connect it, install ReplyProof again the way you installed it, tick Confluence and click Install: Confluence joins this installation and nothing is lost. Until then, replies are checked against linked Jira bugs only.</Text>
+        </SectionMessage>
+      ) : null}
 
       <Stack space="space.150">
         <Heading as="h3">Try it with a sample service desk</Heading>
         <Text>Creates 6 knowledge articles (one of them with an older version), 5 bugs, 60 tickets with known right and wrong answers, and 3 open tickets to try “Check before you send” on. Everything is prefixed [Sample], and removing it deletes only what was created.</Text>
         <Label labelFor="sample-jsm">Service project for sample tickets</Label>
-        <Select inputId="sample-jsm" options={serviceProjects} onChange={(o) => setTarget((t) => ({ ...t, jsmProjectKey: o?.value }))} />
+        <Select inputId="sample-jsm" placeholder="Choose where the tickets go" options={serviceProjects} onChange={(o) => setTarget((t) => ({ ...t, jsmProjectKey: o?.value }))} />
         <Label labelFor="sample-eng">Engineering project for sample bugs</Label>
-        <Select inputId="sample-eng" options={otherProjects} onChange={(o) => setTarget((t) => ({ ...t, bugProjectKey: o?.value }))} />
+        <Select inputId="sample-eng" placeholder="Choose where the bugs go" options={otherProjects} onChange={(o) => setTarget((t) => ({ ...t, bugProjectKey: o?.value }))} />
         <Label labelFor="sample-space">Confluence space for sample articles</Label>
-        <Select inputId="sample-space" options={spaces} onChange={(o) => setTarget((t) => ({ ...t, spaceKey: o?.value }))} />
+        <Select inputId="sample-space" placeholder="Choose where the articles go" options={spaces} onChange={(o) => setTarget((t) => ({ ...t, spaceKey: o?.value }))} />
         <Inline space="space.100">
           <Button appearance="primary" onClick={createSample} isDisabled={sample?.canCreate === false}>Create sample service desk</Button>
           <Button onClick={removeSample} isDisabled={sample?.canRemove === false}>Remove sample data</Button>
@@ -218,7 +228,7 @@ const App = () => {
             Disagrees with the known answer on:{' '}
             {acc.disagreements.map((x, i) => (
               <React.Fragment key={x.ticketKey}>
-                {i ? ', ' : ''}<Link href={`/browse/${x.ticketKey}`}>{x.ticketKey}</Link> (expected {x.expected}, got {x.got})
+                {i ? ', ' : ''}<Link href={`/browse/${x.ticketKey}`}>{x.ticketKey}</Link> (expected “{outcomeOf(x.expected).label}”, got “{outcomeOf(x.got).label}”)
               </React.Fragment>
             ))}
           </Text>

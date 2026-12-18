@@ -35,6 +35,11 @@ modules:
       render: native
       title: ReplyProof settings
   trigger:
+    - key: replyproof-installed
+      function: on-installed
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
     - key: replyproof-issue-updated
       function: on-issue-updated
       events:
@@ -139,11 +144,15 @@ modules:
           the full reply text. If you drafted the reply yourself, always check it before offering it. Report the
           advice, what the source says, and the link. If it contradicts a source, suggest a corrected sentence that
           uses only what the source says, then check that version too.
+        - A reply is confirmed only when the result names the source that backs it; give that source. "No proof found"
+          means no article or linked bug covers it: say exactly that, never call the reply correct, and suggest
+          asking an expert or writing the missing article.
         - For a question about one resolved ticket, call get-ticket-grade with its key. Explain in plain words what
           the agent said, what the article or bug status says, and give the link to the source.
         - For "what went wrong recently", call list-flags. For knowledge-base problems, call stale-articles.
           For team-level questions, call team-trends.
         - Only state facts that come from these actions. If a result is missing or private, say so; never guess.
+        - Use only the titles and links that the actions return. Never write, shorten or guess a link.
         - If a result has wasTrueUntil, the answer was right until that date and the article has changed since. Say
           that first: the person missed a change, they did not make something up.
         - Coach kindly and specifically: one or two concrete things to say differently next time, quoting the source.
@@ -187,6 +196,8 @@ modules:
   function:
     - key: resolver
       handler: index.resolverHandler
+    - key: on-installed
+      handler: index.onInstalled
     - key: on-issue-updated
       handler: index.onIssueUpdated
     - key: on-issue-deleted
@@ -227,6 +238,13 @@ resources:
     path: static
 app:
   id: ari:cloud:ecosystem::app/8ed6d149-c84e-4312-898f-2b2f238e5209
+  # One installation for both: Jira holds the settings and results, Confluence is connected to it. Separately installed,
+  # Confluence had storage of its own, so MCP tools and Rovo there saw no settings (found 18 Dec 2026).
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
   runtime:
     name: nodejs24.x
     memoryMB: 1024

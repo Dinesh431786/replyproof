@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createDb, MIGRATIONS } from '../src/storage/db.js';
+import { ensureSchema, migrate } from '../src/storage/migrate.js';
 import { createSettingsStore, DEFAULT_SETTINGS, validateSettings } from '../src/storage/settings.js';
 
 function fakeSql(rowsByPrefix = {}) {
@@ -30,7 +31,7 @@ test('migrations create the tables with the grade primary key', () => {
   assert.match(all, /CREATE TABLE IF NOT EXISTS reviews/);
   assert.match(all, /CREATE TABLE IF NOT EXISTS article_reviews/);
   assert.match(all, /CREATE TABLE IF NOT EXISTS sample_items/);
-  for (const index of ['project_key, graded_at', 'outcome, graded_at', 'graded_at']) assert.ok(all.includes(`(${index})`), index);
+  for (const index of ['project_key, graded_at', 'outcome, graded_at', 'graded_at', 'agent_id']) assert.ok(all.includes(`(${index})`), index);
 });
 
 test('saveGrade issues one upsert keyed by ticket and resolution time', async () => {
@@ -115,10 +116,10 @@ test('deleteSampleData removes sample reviews, sample grades and sample article 
   assert.deepEqual(sql.statements.map((s) => s.params), [['SD', 'SD'], ['SD'], ['SD', '[Sample]%']]);
 });
 
-test('grades record attempts and the error kind (migration adds the columns for existing installs)', async () => {
+test('grades record attempts and the error kind', async () => {
   const all = MIGRATIONS.join('\n');
-  assert.match(all, /ALTER TABLE grades ADD COLUMN IF NOT EXISTS attempts INT/);
-  assert.match(all, /ALTER TABLE grades ADD COLUMN IF NOT EXISTS error_kind VARCHAR\(16\)/);
+  assert.match(all, /attempts INT DEFAULT 0/);
+  assert.match(all, /error_kind VARCHAR\(16\)/);
   const sql = fakeSql();
   await createDb(sql).saveGrade({ ...grade, outcome: 'error', attempts: 2, errorKind: 'transient' });
   const { query, params } = sql.statements[0];
@@ -256,10 +257,13 @@ test('deleteTicket: nothing about a deleted ticket is kept', async () => {
 test('listDeferred: oldest first, bounded by what the budget allows', async () => {
   const sql = fakeSql({ "SELECT ticket_key FROM grades WHERE outcome = 'deferred'": [{ ticket_key: 'SD-1' }] });
   const db = createDb(sql);
-  assert.deepEqual(await db.listDeferred(25), ['SD-1']);
+  assert.deepEqual(await db.listDeferred(['SD', 'HELP'], 25), ['SD-1']);
+  assert.match(sql.statements[0].query, /project_key IN \(\?, \?\)/);
+  assert.deepEqual(sql.statements[0].params, ['SD', 'HELP']);
   assert.match(sql.statements[0].query, /ORDER BY graded_at ASC LIMIT 25$/);
-  assert.deepEqual(await db.listDeferred(0), []);
-  assert.deepEqual(await db.listDeferred('x; DROP'), []);
+  assert.deepEqual(await db.listDeferred(['SD'], 0), []);
+  assert.deepEqual(await db.listDeferred(['SD'], 'x; DROP'), []);
+  assert.deepEqual(await db.listDeferred([], 25), []);
   assert.equal(sql.statements.length, 1);
 });
 
@@ -303,12 +307,56 @@ test('migrations: every statement is safe to repeat, so servers can apply them a
   for (const ddl of MIGRATIONS) assert.match(ddl, /IF (NOT )?EXISTS/, ddl.slice(0, 60));
 });
 
+// Found live: Forge allows 25 table changes a minute per site. A fresh install used 16 plus 2 for bookkeeping, so two
+// pages opening together went over the limit.
+test('migrations: a fresh install stays far below the limit, even when three servers start at once', () => {
+  const BOOKKEEPING = 2; // Forge's runner creates and reads its own table on every run
+  assert.ok((MIGRATIONS.length + BOOKKEEPING) * 3 <= 25, `${MIGRATIONS.length} statements`);
+});
+
+const noSleep = { sleep: async () => {} };
+
 test('migrate: tries again when another server was faster; gives up after the last attempt', async () => {
-  const { migrate } = await import('../src/storage/migrate.js');
   const names = [];
   let runs = 0;
   const runner = { enqueue: (name) => { names.push(name); }, run: async () => { runs += 1; if (runs < 3) throw new Error('busy'); return names; } };
-  assert.deepEqual(await migrate(['A', 'B'], runner, { sleep: async () => {} }), ['v001', 'v002']);
+  assert.deepEqual(await migrate(['A', 'B'], runner, noSleep), ['b001', 'b002']);
   assert.equal(runs, 3);
-  await assert.rejects(migrate(['A'], { enqueue() {}, run: async () => { throw new Error('down'); } }, { sleep: async () => {} }), /down/);
+  await assert.rejects(migrate(['A'], { enqueue() {}, run: async () => { throw new Error('down'); } }, noSleep), /down/);
+});
+
+test('migrate: waits longer when the limit on table changes was hit', async () => {
+  const waits = [];
+  const failing = (message) => ({ enqueue() {}, run: async () => { throw new Error(message); } });
+  const sleep = async (ms) => { waits.push(ms); };
+  await assert.rejects(migrate(['A'], failing('Limits for the current installation have been exceeded'), { sleep }));
+  await assert.rejects(migrate(['A'], failing('busy'), { sleep }));
+  assert.deepEqual(waits, [3000, 6000, 9000, 500, 1000, 1500]);
+});
+
+test('ensureSchema: a site that is up to date costs no table changes', async () => {
+  const stored = new Map();
+  const store = { get: async (k) => stored.get(k), set: async (k, v) => { stored.set(k, v); } };
+  let runs = 0;
+  const runner = { enqueue() {}, run: async () => { runs += 1; return []; } };
+  await ensureSchema(['A'], runner, store, 'site-1', noSleep);
+  await ensureSchema(['A'], runner, store, 'site-1', noSleep);
+  assert.equal(runs, 1);
+  await ensureSchema(['A', 'B'], runner, store, 'site-1', noSleep); // a new app version with one more table
+  assert.equal(runs, 2);
+  await ensureSchema(['A', 'B'], runner, store, 'site-2', noSleep); // another installation
+  assert.equal(runs, 3);
+});
+
+test('ensureSchema: unknown installation or unreadable record means check the tables; a failed run is not recorded', async () => {
+  let runs = 0;
+  const runner = { enqueue() {}, run: async () => { runs += 1; return []; } };
+  const broken = { get: async () => { throw new Error('storage down'); }, set: async () => { throw new Error('storage down'); } };
+  await ensureSchema(['A'], runner, broken, 'site-1', noSleep);
+  await ensureSchema(['A'], runner, broken, null, noSleep);
+  assert.equal(runs, 2);
+  const written = [];
+  const store = { get: async () => undefined, set: async (k) => { written.push(k); } };
+  await assert.rejects(ensureSchema(['A'], { enqueue() {}, run: async () => { throw new Error('down'); } }, store, 'site-1', noSleep));
+  assert.deepEqual(written, []);
 });

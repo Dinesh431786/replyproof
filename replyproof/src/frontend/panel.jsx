@@ -5,7 +5,7 @@ import ForgeReconciler, {
 import { invoke } from '@forge/bridge';
 import { Finding } from './finding.jsx';
 
-const DRAFT_LABEL = { flag: 'Do not send yet', review: 'Check this first', pass: 'Good to send', no_evidence: 'Nothing to check against' };
+const DRAFT_LABEL = { flag: 'Do not send yet', review: 'Check this first', pass: 'Good to send', no_evidence: 'No proof found' };
 
 /** On an open ticket: check a reply against the articles and linked bugs before the customer reads it. */
 const CheckBeforeYouSend = ({ issueKey }) => {
@@ -28,7 +28,6 @@ const CheckBeforeYouSend = ({ issueKey }) => {
       </Inline>
       {state?.error ? <SectionMessage appearance="warning"><Text>{state.error}</Text></SectionMessage> : null}
       {result ? <Finding result={result} saidBy="You wrote" label={DRAFT_LABEL[result.outcome]} /> : null}
-      {result?.outcome === 'pass' ? <Text>Nothing in it contradicts your knowledge base or the linked bugs.</Text> : null}
       {result && state.checked !== reply ? <Text>You changed the reply since this check.</Text> : null}
     </Stack>
   );
@@ -95,6 +94,7 @@ const App = () => {
   }, [issueKey]);
 
   if (!state) return <Spinner label="Loading ReplyProof" />;
+  if (state.unlicensed) return <SectionMessage appearance="warning"><Text>{state.error}</Text></SectionMessage>;
   if (state.error) return <SectionMessage appearance="error"><Text>ReplyProof could not load. Reload the page to try again.</Text></SectionMessage>;
   if (!state.checked && !data?.grade) return <Text>ReplyProof does not check this project yet. A Jira admin can add it in Apps → ReplyProof settings.</Text>;
   return (

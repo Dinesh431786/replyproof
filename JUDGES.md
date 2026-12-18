@@ -2,31 +2,36 @@
 
 ReplyProof tells a support agent whether a reply is true **before** the customer reads it, and finds out **why** wrong
 replies happened afterwards. It compares replies with your current Confluence articles and the live status of linked
-Jira bugs.
+Jira bugs, and it shows the proof, or the sentence that has none.
 
-Setup takes about 7 minutes, most of it waiting. The best part then takes 3.
+Setup takes about 6 minutes, most of it waiting. The best part then takes 4.
 
 ## 1. Install
 
 1. Open the installation link given in the Devpost submission.
-2. Choose your site and approve for **both Jira and Confluence**. If the installer asks for one product, install Jira
-   first, then open the link again for Confluence.
+2. **Get app** → choose your site. The dialog installs ReplyProof in **Jira** and offers **Confluence** as an extra
+   connection, which is **unticked**. **Tick Confluence**: ReplyProof reads your articles through it. Then click
+   **Install**. It takes about a minute.
+3. Forgot the box? Open the link again, tick **Confluence** and click **Install**. Confluence is added to the same
+   installation; nothing is lost.
+4. If it says *"Installation failed. Try again"*, click **Install** once more. We have seen this once; the second click
+   finished it.
 
 Your site needs a **service space** (Jira Service Management or Customer Service Management), a **software space** for
 sample bugs, and a **Confluence space** for sample articles. Any existing ones will do; everything the sample adds is
 prefixed `[Sample]` and can be removed with one click.
 
-## 2. Create the sample desk (one click, about 5 minutes)
+## 2. Create the sample desk (one click, about 4 minutes)
 
 1. **Settings (gear) → Apps → ReplyProof settings** (left sidebar, under Apps).
 2. Under **Try it with a sample service desk**, pick the three spaces and click **Create sample service desk**.
-3. Wait until the **Sample desk** line says `60 of 60 graded`. It updates by itself.
+3. The **Sample desk** line counts along. Wait until it says `60 of 60 graded`.
 4. Click **Check knowledge articles now** at the bottom (it normally runs every night).
 
 What happens meanwhile: ReplyProof creates 6 articles, 5 bugs and 63 tickets through the normal Jira and Confluence
 APIs, and resolves 60 of them through your space's own workflow. Each resolution fires the real trigger.
 
-## 3. The three-minute tour
+## 3. The four-minute tour
 
 ### A. Stop a wrong reply before it is sent
 
@@ -39,7 +44,7 @@ and click the **ReplyProof QA** icon under its title. Paste:
 
 > It isn't fixed yet. Our engineers have it on their list, and I'll update you here as soon as there is a date.
 
-→ *Good to send.*
+→ *Good to send: Matches … which is To Do.* Green always names its proof.
 
 ### B. "This was right until today"
 
@@ -51,7 +56,16 @@ The article says 30 days. ReplyProof also read the article's **version history**
 changed, so the card says the agent missed a change rather than made something up. (The sample article really has two
 versions; open its page history in Confluence.)
 
-### C. Why replies were wrong, and what to do
+### C. One sentence that nobody wrote down
+
+On the same ticket, check a reply that is right, and then promises something:
+
+> Yes, you're within the 30 days, so you can get a full refund. Students also get 50% off next year.
+
+→ *No proof found: No source says this*, with exactly that sentence, and *"The rest is backed by Refund policy"*. Nothing
+contradicts the promise, so a check that only looks for contradictions would have said it is fine.
+
+### D. Why replies were wrong, and what to do
 
 **Apps → ReplyProof QA** (also under **Queues** in JSM spaces). Look at *Articles behind the wrong answers*:
 
@@ -61,9 +75,10 @@ versions; open its page history in Confluence.)
 | Exporting workspace data | **Article may be wrong: check it** | Three agents independently say 30 days; the article says 7. Opens a review task. |
 | Password reset | **Separate mistakes: coaching** | One agent, three unrelated mistakes. No task, private cards only. |
 
-Open any ticket under *Recently flagged* to see a private coaching card.
+Open any ticket under *Recently flagged* to see a private coaching card. At the bottom, **Told to customers, but written
+nowhere** lists sentences like *"And students get 50% off in the second year"*: the articles to write next.
 
-### D. Ask Rovo
+### E. Ask Rovo
 
 **Ask Rovo → change agent → Browse agents → "ReplyProof QA Coach"**, then:
 
@@ -79,7 +94,7 @@ Use the key of the refund ticket from B. The agent checks it, cites the article 
 - **Your own ticket.** Create a normal ticket in the same space with someone else as reporter, reply to the customer, and
   resolve it. The result appears on the ticket within about a minute.
 - **Change the truth.** Move the Okta bug to Done and check the first reply again: now it is good to send. Edit an article
-  and check a reply against it.
+  and check a reply against it right away; ReplyProof does not wait for Confluence's search to notice.
 - **Other languages.** Answer the refund ticket in German, Spanish, Hindi or Japanese, right or wrong; the article stays
   English.
 
@@ -107,11 +122,13 @@ item you renamed is kept and reported.
   Rovo and MCP. Nothing in the path is hard-coded; section 4 lets you prove it.
 - **Sample:** the conversations and the four made-up agents. ReplyProof posts all sample comments, so Jira shows it as
   reporter and author; the app's own storage records who "said" what.
-- The sample labels were written before any grading run. They check the pipeline; they do not predict accuracy on your
-  tickets.
+- The known answers of the sample desk check the pipeline; they do not predict accuracy on your tickets. They were written
+  before any grading run, with one change on 16 December 2026: when green began to require proof, three replies that had
+  counted as right became "no proof", because something in them is written nowhere.
 
 ## Good to know
 
+- If a ticket in the sample desk says *No proof found*, that can be the right answer: 3 of the 60 are meant to.
 - Rovo may list the agent twice, once for each product the app is installed in. Both behave the same.
 - The first check after a pause takes about 10 seconds while the app wakes up; after that about 2.
 - The app calls an external AI service, so it is not eligible for "Runs on Atlassian". What is sent:

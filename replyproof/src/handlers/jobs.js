@@ -20,8 +20,9 @@ import {
 export async function sweep() {
   await ensureMigrated();
   const now = new Date();
-  const retries = selectForRequeue(await db.listErrorGrades(new Date(now.getTime() - 60 * 60 * 1000).toISOString()), now);
   const settings = await settingsStore.get();
+  const failed = await db.listErrorGrades(new Date(now.getTime() - 60 * 60 * 1000).toISOString());
+  const retries = selectForRequeue(failed.filter((g) => settings.projects.includes(g.projectKey)), now);
   let missed = [];
   if (settings.projects.length) {
     // Also catches workflows that reach Done without setting a resolution (see resolvedAtOf).
@@ -33,7 +34,7 @@ export async function sweep() {
       console.error(`[replyproof] sweep search failed: ${e.message}`);
     }
   }
-  const deferred = await db.listDeferred(await budgetLeft(settings) - retries.length - missed.length);
+  const deferred = await db.listDeferred(settings.projects, await budgetLeft(settings) - retries.length - missed.length);
   const keys = [...new Set([...retries, ...missed, ...deferred])];
   await enqueueMany(keys.map((issueKey) => ({ type: 'grade', issueKey })));
   if (keys.length) console.log(`[replyproof] sweep queued ${keys.length} (retries ${retries.length}, missed ${missed.length}, over budget before ${deferred.length})`);

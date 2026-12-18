@@ -1,5 +1,6 @@
 import { checkDraft } from './check-reply.js';
 import { TicketGoneError } from '../jira/tickets.js';
+import { forReader } from '../core/visibility.js';
 
 export const MAX_DRAFT = 4000;
 
@@ -29,7 +30,8 @@ export async function checkBeforeSending({ ticketKey, reply }, accountId, d) {
     const r = await checkDraft({ ...convo, issueKey: key }, draft, settings, d);
     if (r.outcome === 'deferred') return refuse("Today's AI budget is used up. Try again tomorrow.");
     await d.count(convo.projectKey, r.outcome).catch(() => {}); // the answer matters more than the statistic
-    return { ok: true, outcome: r.outcome, card: r.card, confidence: Math.max(r.pContradicts ?? 0, r.pFalseFix ?? 0) };
+    const [{ card }] = await forReader([r], async (bugKey) => (await d.roles(accountId, bugKey)).canBrowse);
+    return { ok: true, outcome: r.outcome, card, confidence: Math.max(r.pContradicts ?? 0, r.pFalseFix ?? 0) };
   } catch (e) {
     if (e instanceof TicketGoneError) return refuse(`${key} does not exist.`);
     if (e?.name === 'SubqError') return refuse('The AI service did not answer. Try again in a moment.');

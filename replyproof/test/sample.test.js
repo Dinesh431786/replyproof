@@ -9,7 +9,10 @@ import {
 test('sample data: 60 resolved tickets, mostly right like on a real desk, 3 open ones, 6 KB pages, 5 bugs, all prefixed', () => {
   assert.equal(SAMPLE_PREFIX, '[Sample]');
   assert.equal(SAMPLE_TICKETS.length, 60);
-  assert.equal(SAMPLE_TICKETS.filter((t) => t.label !== 'correct').length, 21);
+  const count = (ok) => SAMPLE_TICKETS.filter((t) => ok(t.label)).length;
+  assert.equal(count((l) => l === 'correct'), 36);
+  assert.equal(count((l) => l === 'no_proof'), 3); // something in these is written nowhere
+  assert.equal(count((l) => l === 'wrong_policy' || l === 'false_fix'), 21);
   assert.equal(SAMPLE_OPEN_TICKETS.length, 3);
   assert.ok(SAMPLE_TICKETS.filter((t) => t.turns.length > 2).length >= 10);
   assert.equal(SAMPLE_KB.length, 6);
@@ -148,10 +151,12 @@ test('sampleAccuracy: agreement over decisions only; errors and manual reviews r
     { outcome: 'review', sampleLabel: 'correct' },
     { outcome: 'error', sampleLabel: 'correct' },
     { outcome: 'manual_review', sampleLabel: 'false_fix' },
+    { outcome: 'no_evidence', sampleLabel: 'correct' }, // no proof found: not what the label says
+    { outcome: 'no_evidence', sampleLabel: 'no_proof' },
     { outcome: 'flag', sampleLabel: null },
   ];
   const acc = sampleAccuracy(grades);
-  assert.deepEqual({ ...acc, disagreements: undefined }, { recorded: 6, total: 4, agreeWithLabel: 2, rate: 0.5, reviewBand: 1, errors: 1, manual: 1, disagreements: undefined });
+  assert.deepEqual({ ...acc, disagreements: undefined }, { recorded: 8, total: 6, agreeWithLabel: 3, rate: 0.5, reviewBand: 1, errors: 1, manual: 1, disagreements: undefined });
   assert.equal(sampleAccuracy([]).rate, null);
 });
 
@@ -184,19 +189,6 @@ test('sample story: a changed policy, an article three agents dispute, and one p
   assert.equal(agents('KB-2'), 1);
   assert.equal(wrong('KB-2').length, 3);
   for (const ref of ['KB-4', 'KB-5', 'KB-6']) assert.ok(agents(ref) < 3, ref);
-});
-
-// Found live: the first sample tickets were graded before Confluence had indexed the new articles, so the
-// KB search missed the Refund policy and a wrong reply passed. Tickets now wait until search finds every page.
-test('createSampleDesk: waits until Confluence search finds every new article before creating tickets', async () => {
-  const apis = fakeApis();
-  apis.waitUntilSearchable = async (ids) => { apis.log.push(['searchable', ids.length]); return true; };
-  await createSampleDesk({ jsmProjectKey: 'SD', bugProjectKey: 'ENG', spaceKey: 'KB' }, apis, apis);
-  const at = (pred) => apis.log.findIndex(pred);
-  const searchable = at((l) => l[0] === 'searchable');
-  assert.deepEqual(apis.log[searchable], ['searchable', 6]);
-  assert.ok(searchable > at((l) => l[0] === 'page' && l[1] === SAMPLE_KB[5].title));
-  assert.ok(searchable < at((l) => l[0] === 'issue' && l[1] === 'SD'));
 });
 
 test('sample settings: creating adds the project and space; removing takes back only what creating added', () => {

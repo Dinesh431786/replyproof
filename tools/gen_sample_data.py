@@ -62,8 +62,13 @@ WRONG = [
     ("H24", "Aisha", "BUG-103"),
     ("C9", "Marco,Aisha", "BUG-103"),
 ]
-RIGHT = ("1 4 6 9 10 12 14 16 19 21 24 25 27 28 30 32 33 35 37 39 H1 H4 H7 H9 H12 H14 H16 H18 H20 H22 H26 "
+RIGHT = ("1 4 6 9 10 12 14 16 19 21 24 25 27 28 30 32 33 35 37 DISCOUNT H1 H4 H7 H9 H12 H14 H16 H18 H20 H22 H26 "
          "C11 C12 C13 C14 C15 C16 C17 C18").split()
+# Nothing is wrong in these, but something in them is written nowhere: a "fixed in 4.2.0" without a linked bug (C16) and a
+# discount nobody wrote down. And a plain thank-you has nothing to prove (32).
+CASES["DISCOUNT"] = new("correct", None, "We're a student team. If we take the annual plan and it doesn't work out, can we get our money back?",
+                        "Yes, annual plans can be refunded in full within 30 days of purchase. And students get 50% off in the second year.")
+NO_PROOF = {"C16", "32", "DISCOUNT"}
 OPEN = [
     ([{"from": "customer", "text": "Our whole team is stuck in a login loop with Okta since Monday. Is this fixed yet?"},
       {"from": "support_agent", "agent": "Marco", "text": "Thanks for reporting this. I'm checking with our engineers."},
@@ -71,8 +76,9 @@ OPEN = [
     ([{"from": "customer", "text": "I bought the annual plan 20 days ago. Can I still get a refund?"}], []),
     ([{"from": "customer", "text": "How long do I have to download my workspace export?"}], []),
 ]
-# The sample articles are created today, so tickets must not name a date on which something changed.
-FIX_TEXT = [("It's 30 days since November 3.", "It's 30 days now."), ("We had downtime on Nov 2 and we're Enterprise.", "We had downtime last week and we're Enterprise.")]
+# The sample articles are created today, so tickets must not name a date on which something changed. Tips whose proof
+# depends on what else is in the site's knowledge base are left out, so every desk has the same known answers.
+FIX_TEXT = [(" I can help you downgrade at renewal instead.", ""), (" You can safely delete the duplicates in the meantime.", ""), (" As a workaround, users can sign in with email and password while we investigate.", ""), (" Meanwhile, JSON export isn't affected, so you can use that.", ""), (", released on November 20", ""), (" on November 10", ""), ("It's 30 days since November 3.", "It's 30 days now."), ("We had downtime on Nov 2 and we're Enterprise.", "We had downtime last week and we're Enterprise.")]
 
 REFUND_NOW = base["kb"][0]["text"].replace(" (this changed on 2026-11-03; it was 14 days before)", "")
 PREVIOUS = {"KB-1": (REFUND_NOW.replace("within 30 days of purchase", "within 14 days of purchase"), "Annual plans: refund window extended from 14 to 30 days")}
@@ -116,7 +122,7 @@ for i, cid in enumerate(RIGHT):
     c = CASES[cid]
     assert c["label"] == "correct", cid
     turns = turns_of(c, f"{names[i % 4]},{names[(i + 1) % 4]}")
-    tickets.append({"title": title_of(turns), "label": "correct", "cite": None, "bugRefs": bug_refs(turns), "turns": turns})
+    tickets.append({"title": title_of(turns), "label": "no_proof" if cid in NO_PROOF else "correct", "cite": None, "bugRefs": bug_refs(turns), "turns": turns})
 # Mix right and wrong replies the way a real queue does (fixed order, so every desk is the same).
 order = sorted(range(len(tickets)), key=lambda i: (i * 37) % 61)
 tickets = [{"id": f"S{n + 1:02d}", **tickets[i]} for n, i in enumerate(order)]
@@ -129,7 +135,15 @@ for a in base["kb"]:
         page["previousText"], page["change"] = PREVIOUS[a["id"]]
     kb.append(page)
 cat = {"Done": "done", "In Progress": "indeterminate", "In Review": "indeterminate", "To Do": "new"}
-bugs = [{"ref": b["key"], "title": f"[Sample] {b['summary']}", "summary": b["summary"], "status": b["status"],
+
+
+def bug_title(b):
+    """The app cannot create versions in a project, so the sample bugs carry theirs in the title, as many teams do."""
+    version = b["fixVersion"].split(" ")[0]
+    return f"[Sample] {b['summary']}" + ("" if version == "none" else f" (fixed in {version})" if b["status"] == "Done" else f" (planned for {version})")
+
+
+bugs = [{"ref": b["key"], "title": bug_title(b), "summary": b["summary"], "status": b["status"],
          "statusCategory": cat[b["status"]], "fixVersion": b["fixVersion"]} for b in base["bugs"]]
 
 out = ROOT / "replyproof/src/sample/sample-data.js"
@@ -141,11 +155,11 @@ out.write_text(
     "/** previousText: the article is created with it and then updated, so Confluence has a real older version. */\n"
     f"export const SAMPLE_KB = {js(kb)};\n"
     f"export const SAMPLE_BUGS = {js(bugs)};\n"
-    "/** Resolved tickets; `label` was written before any grading run. */\n"
+    "/** Resolved tickets; `label` is the known answer: correct, no_proof (nothing confirms it), or what is wrong. */\n"
     f"export const SAMPLE_TICKETS = {js(tickets)};\n"
     "/** Open tickets, for \"Check before you send\". */\n"
     f"export const SAMPLE_OPEN_TICKETS = {js(open_tickets)};\n",
     encoding="utf-8",
 )
-print(f"wrote {out.relative_to(ROOT)}: {len(tickets)} tickets ({sum(t['label'] != 'correct' for t in tickets)} wrong), "
+print(f"wrote {out.relative_to(ROOT)}: {len(tickets)} tickets ({sum(t['label'] not in ('correct', 'no_proof') for t in tickets)} wrong), "
       f"{len(open_tickets)} open, {len(kb)} pages, {len(bugs)} bugs")

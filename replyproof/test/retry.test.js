@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { withRetry } from '../src/core/retry.js';
+import { onceVisible, withRetry } from '../src/core/retry.js';
 
 const res = (status, retryAfter) => ({ status, ok: status < 400, headers: { get: (h) => (h.toLowerCase() === 'retry-after' ? retryAfter ?? null : null) } });
 
@@ -41,4 +41,15 @@ test('withRetry: exponential backoff when there is no Retry-After', async () => 
   const slept = [];
   await withRetry(script(res(429), res(429), res(429), res(200)), { method: 'GET', sleep: async (ms) => slept.push(ms), random: () => 0 });
   assert.deepEqual(slept, [1000, 2000, 4000]);
+});
+
+// Found live: Jira answered 404 for a ticket the app had created a second earlier, and the whole sample desk failed.
+test('onceVisible: waits for a new item to appear everywhere; gives up with the last answer', async () => {
+  const waits = [];
+  const sleep = async (ms) => { waits.push(ms); };
+  const answers = [404, 404, 200];
+  assert.equal((await onceVisible(async () => ({ status: answers.shift() }), { sleep })).status, 200);
+  assert.deepEqual(waits, [1000, 2000]);
+  assert.equal((await onceVisible(async () => ({ status: 500 }), { sleep })).status, 500); // not its business
+  assert.equal((await onceVisible(async () => ({ status: 404 }), { sleep, maxAttempts: 3 })).status, 404);
 });

@@ -3,14 +3,14 @@ import assert from 'node:assert/strict';
 import { confidenceOf, day, notCheckedText, outcomeOf, reasonRows, storageText, usageText } from '../src/core/outcomes.js';
 
 test('outcomeOf: known outcomes have a label; an unknown one shows its key', () => {
-  assert.equal(outcomeOf('no_evidence').label, 'Nothing to check against');
+  assert.equal(outcomeOf('no_evidence').label, 'No proof found');
   assert.deepEqual(outcomeOf('x'), { appearance: 'default', label: 'x' });
   assert.equal(confidenceOf({ pContradicts: 0.987, pFalseFix: null }), 99);
 });
 
 test('notCheckedText: explains every resolved ticket that has no verdict, or says nothing', () => {
   assert.equal(notCheckedText({ flag: 3 }), null);
-  assert.equal(notCheckedText({ noEvidence: 4, error: 1 }), 'Not in these numbers: 4 had no article or bug to check against, 1 could not be checked yet.');
+  assert.equal(notCheckedText({ noEvidence: 4, deferred: 2, error: 1 }), 'Not in these numbers: 2 are waiting for AI budget, 1 could not be checked yet.');
 });
 
 test('usageText: replies, tokens and the cost at list price', () => {

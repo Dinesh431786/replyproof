@@ -1,4 +1,4 @@
-// Product events: a Jira issue was updated or deleted.
+// Events: the app was installed or updated, a Jira issue was updated or deleted.
 import { isResolvingChange } from '../jira/workflow.js';
 import { db, ensureMigrated, settingsStore, enqueue, jiraGet } from '../forge/platform.js';
 
@@ -29,4 +29,10 @@ export async function onIssueDeleted(event) {
   if (!key) return;
   await ensureMigrated();
   await db.deleteTicket(key);
+}
+
+/** trigger avi:forge:installed:app, upgraded:app -> the tables are ready before anyone opens a page. */
+export async function onInstalled() {
+  await ensureMigrated();
+  console.log('[replyproof] ready');
 }

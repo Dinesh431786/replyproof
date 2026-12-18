@@ -3,8 +3,8 @@
 export const OUTCOMES = {
   flag: { appearance: 'removed', label: 'Needs coaching' },
   review: { appearance: 'moved', label: 'Needs a QA look' },
-  pass: { appearance: 'success', label: 'Looks right' },
-  no_evidence: { appearance: 'default', label: 'Nothing to check against' },
+  pass: { appearance: 'success', label: 'Proven' },
+  no_evidence: { appearance: 'default', label: 'No proof found' },
   deferred: { appearance: 'default', label: 'Waiting for AI budget' },
   manual_review: { appearance: 'default', label: 'Manual review (AI is off)' },
   error: { appearance: 'moved', label: 'Not checked' },
@@ -16,7 +16,6 @@ export const outcomeOf = (key) => OUTCOMES[key] ?? { appearance: 'default', labe
 export const confidenceOf = (g) => Math.round(Math.max(g?.pContradicts ?? 0, g?.pFalseFix ?? 0) * 100);
 
 const PARTS = [
-  ['noEvidence', 'had no article or bug to check against'],
   ['deferred', 'are waiting for AI budget'],
   ['error', 'could not be checked yet'],
   ['manualReview', 'are for manual review (AI is off)'],

@@ -17,6 +17,54 @@ export function closestReply(turns, sourceText) {
     .reduce((best, t) => (!best || overlap(t) >= overlap(best) ? t : best), null);
 }
 
+const bugSource = (bug) => ({ source: 'bug', sourceTitle: bug.key, status: bug.status, link: `/browse/${bug.key}`, updated: null });
+function bugFact({ key, summary, status, statusCategory, fixVersion }) {
+  const version = fixVersion ? ` (${statusCategory === 'done' ? 'fixed' : 'fix planned'} in ${fixVersion})` : '';
+  return `${key} "${summary}" is ${status}${version}.`;
+}
+
+const articleSource = (page) => ({ source: 'article', sourceTitle: page.title, updated: page.updated, link: page.url ?? null });
+
+/**
+ * The proof behind a pass: the source that confirms the reply, next to the sentence it confirms.
+ * @param {string|undefined} id the article or bug the AI named
+ * @returns {{card:object, agentId:string|null}|null} null when it named none of the sources it was given;
+ *   agentId: who wrote the quoted sentence
+ */
+export function buildProof(id, { kbPages = [], bugs = [], turns = [] }) {
+  const page = kbPages.find((p) => p.id === id);
+  const bug = bugs.find((b) => b.key === id);
+  if (!page && !bug) return null;
+  const sourceText = page ? page.text : `${bug.summary} fixed released update`;
+  const reply = closestReply(turns, sourceText);
+  const said = closestSentences(reply?.text ?? '', sourceText, MAX_QUOTE_CHARS);
+  const card = page
+    ? { headline: `Backed by "${page.title}"`, ...articleSource(page), said, correct: closestSentences(page.text, said, MAX_QUOTE_CHARS) }
+    : { headline: `Matches ${bug.key}, which is ${bug.status}`, ...bugSource(bug), said, correct: bugFact(bug) };
+  return { card, agentId: reply?.agentId ?? null };
+}
+
+const NOT_COVERED = 'Nothing contradicts this reply, but no article or linked bug confirms it either. If it states a fact, check it with someone, or write the missing article.';
+
+/**
+ * No proof: for one sentence, or for the whole reply.
+ * @param {{sentence:string, turnIndex:number}|null} statement the sentence the AI could not find in any source
+ * @param {{card:object}|null} proof what backs the rest of the reply
+ */
+export function buildUnproven(statement, proof, turns) {
+  if (!statement) return { card: { note: NOT_COVERED }, agentId: null };
+  const byArticle = proof?.card.source === 'article';
+  const rest = proof && !byArticle ? ' The rest matches the linked bug.' : ''; // a bug's details are shown only on its own card
+  return {
+    card: {
+      headline: 'No source says this', said: statement.sentence.slice(0, MAX_QUOTE_CHARS),
+      note: `Nothing contradicts it, but no article or linked bug says it. Check it with someone, or write the missing article.${rest}`,
+      backedBy: byArticle ? { title: proof.card.sourceTitle, link: proof.card.link } : null,
+    },
+    agentId: turns[statement.turnIndex]?.agentId ?? null,
+  };
+}
+
 /**
  * @param {{grade:{citeKind:'article'|'bug'|null, citeId:string|null, outcome:string},
  *          kbPages:{id:string,title:string,updated:string,text:string,url?:string}[],
@@ -34,7 +82,7 @@ export function buildCoachingCard({ grade, kbPages = [], bugs = [], turns = [], 
   };
   const page = grade.citeKind === 'article' ? kbPages.find((p) => p.id === grade.citeId) : null;
   if (page) {
-    const out = cite(page.text, { headline: `Contradicts "${page.title}"`, source: 'article', sourceTitle: page.title, updated: page.updated, link: page.url ?? null });
+    const out = cite(page.text, { headline: `Contradicts "${page.title}"`, ...articleSource(page) });
     // Quote what the article says about the agent's claim, not just its first lines.
     out.card.correct = closestSentences(page.text, out.card.said, MAX_QUOTE_CHARS);
     return out;
@@ -43,8 +91,7 @@ export function buildCoachingCard({ grade, kbPages = [], bugs = [], turns = [], 
   if (bug) {
     return cite(`${bug.summary} fixed released update`, {
       headline: `Claimed "fixed", but ${bug.key} is still ${bug.status}`,
-      correct: `${bug.key} "${bug.summary}" is ${bug.status} (${bug.fixVersion ? `fix planned in ${bug.fixVersion}` : 'no fix version yet'}).`,
-      source: 'bug', sourceTitle: bug.key, status: bug.status, link: `/browse/${bug.key}`,
+      correct: bugFact(bug), ...bugSource(bug),
     });
   }
   if (grade.outcome === 'flag' || grade.outcome === 'review') {

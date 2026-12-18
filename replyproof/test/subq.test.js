@@ -104,3 +104,13 @@ test('consumeBudget: allows up to the daily cap', async () => {
   assert.deepEqual(await consumeBudget(store, '2026-12-10', 2), { allowed: true, used: 1 });
   assert.deepEqual(await consumeBudget(store, '2026-12-10', 0), { allowed: false, used: 1 });
 });
+
+// Found in the review: two requests in a row could outlast the 25 s a screen's function has.
+test('gradeWithSnap: several requests can share one deadline; none starts when the time is up', async () => {
+  let calls = 0;
+  const fetchImpl = async () => { calls += 1; return { ok: true, json: async () => ({ answers: {} }) }; };
+  const ask = (deadline) => gradeWithSnap({ state: {}, questions: {}, apiKey: KEY, fetchImpl, sleep: noSleep, deadline });
+  await ask(Date.now() + 5000);
+  await assert.rejects(ask(Date.now() + 500), /No time left/);
+  assert.equal(calls, 1);
+});

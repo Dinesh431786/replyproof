@@ -25,5 +25,11 @@ test('listSpaces: every kind of space but personal ones; follows the next link; 
     assert.equal(path, '/wiki/api/v2/spaces?cursor=x');
     return { ok: false, status: 500 };
   });
-  assert.deepEqual(out, [{ key: 'KB', name: 'Help' }]);
+  assert.deepEqual(out, { spaces: [{ key: 'KB', name: 'Help' }], reachable: true });
+});
+
+// Found on 18 Dec 2026: the install dialog leaves Confluence unticked, and then every Confluence call fails.
+test('listSpaces: Confluence not connected (refused or throwing) is reported, not hidden as "no spaces"', async () => {
+  assert.deepEqual(await listSpaces(async () => ({ ok: false, status: 401 })), { spaces: [], reachable: false });
+  assert.deepEqual(await listSpaces(async () => { throw new Error('not installed in Confluence'); }), { spaces: [], reachable: false });
 });
